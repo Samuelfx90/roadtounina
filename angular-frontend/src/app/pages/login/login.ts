@@ -1,0 +1,43 @@
+import { Component,inject } from '@angular/core';
+import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { Auth } from '../../services/auth';
+
+@Component({
+  selector: 'app-login',
+  standalone: true,
+  imports: [ReactiveFormsModule, RouterLink], 
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.css'
+})
+export class Login {
+  private authService = inject(Auth);
+  private router = inject(Router);
+  submitted = false;
+  errorMessage = '';
+  form = new FormGroup({
+    username: new FormControl('', [Validators.required, Validators.minLength(4)]),
+    password: new FormControl('', [Validators.required, Validators.minLength(6)])
+  });
+
+  onSubmit() {
+    this.submitted = true;
+    this.errorMessage = '';
+    if (this.form.valid) {
+      const credentials = {
+        username: this.form.value.username!,
+        password: this.form.value.password!
+      };
+      this.authService.login(credentials).subscribe({
+        next: (response) => {
+          this.router.navigate(['/dashboard']);
+          alert('Benvenuto, ' + response.username + '!');
+        },
+        error: (err) => {
+          console.error('Errore durante il login:', err);
+          this.errorMessage = err.error?.message || 'Si è verificato un errore durante il login.';
+        }
+      });
+    } 
+  }
+}
