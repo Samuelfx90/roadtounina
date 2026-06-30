@@ -1,3 +1,17 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@font-face {
+  font-family: 'pixelatedElegance';
+  src: url('/fonts/PixelatedEleganceRegular-ovawB.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+body {
+  background-color: #f0fdfa; /* Un ciano chiarissimo per far risaltare i componenti */
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 20px 20px; /* Effetto griglia in background */
+}
