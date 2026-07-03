@@ -1,0 +1,8 @@
+<div class="game-container">
+  <h2>Stai giocando! Trova la strada verso la Federico II</h2>
+  <div 
+    class="wiki-content" 
+    [innerHTML]="safeWikiHtml"
+    (click)="onWikiLinkClick($event)">
+  </div>
+</div>

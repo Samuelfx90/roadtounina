@@ -1,0 +1,4 @@
+::ng-deep .wiki-content .reference { display: none; } 
+::ng-deep .wiki-content .mw-editsection { display: none; } 
+::ng-deep .wiki-content .navbox { display: none; } 
+::ng-deep .wiki-content a.external { pointer-events: none; color: gray; text-decoration: none; } 

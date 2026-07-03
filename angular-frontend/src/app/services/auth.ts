@@ -33,4 +33,16 @@ export class Auth {
     this.isLoggedIn.set(false);
     this.user.set(null);
   }
+
+  getToken(): string | null {
+    return localStorage.getItem('token');
+  }
+
+  getIsLoggedIn() {
+    return this.isLoggedIn.asReadonly();
+  }
+
+  getUser() {
+    return this.user.asReadonly();
+  }
 }
