@@ -29,3 +29,60 @@ export const startGame = async (req, res, next) => {
         next({status: 500, message: 'Errore del server durante l\'avvio della partita'});
     }
 };
+
+export const makeMove = async (req, res, next) => {
+    try {
+        const gameId = req.params.gameId;
+        const { targetPage } = req.body;
+        const userId = req.user.id;
+        const game = await Game.findOne({ where: { id: gameId, userId: userId } });
+        if (!game) {
+            return res.status(404).json({ message: 'Partita non trovata' });
+        }
+        if (game.status !== 'IN_PROGRESS') {
+            return res.status(400).json({ message: 'La partita è già terminata' });
+        }
+        const lastMove = await Move.findOne({
+            where: { gameId: gameId },
+            order: [['stepOrder', 'DESC']]
+        });
+        const currentPageTitle = lastMove ? lastMove.pageName : game.startPage;
+        const currentPageData = await getPageData(currentPageTitle);
+        const isValidMove = currentPageData.links.includes(targetPage);
+        if (!isValidMove) {
+            return res.status(400).json({ message: 'Mossa non valida: il link non esiste nella pagina corrente' });
+        }
+        const newStepOrder = lastMove ? lastMove.stepOrder + 1 : 1;
+        await Move.create({
+            gameId: gameId,
+            pageName: targetPage,
+            stepOrder: newStepOrder
+        });
+        game.clicks += 1;
+        if (targetPage === game.targetPage) {
+            game.status = 'WON';
+            game.endTime = new Date();
+            await game.save();
+            const totalTime = (game.endTime - game.startTime) / 1000; 
+            return res.status(200).json({
+                status: 'WON',
+                message: 'Hai vinto la partita!',
+                cliks: game.clicks,
+                totalTime: totalTime
+            });
+        }
+        await game.save();
+        const nextPageData = await getPageData(targetPage);
+        res.status(200).json({
+            status: 'IN_PROGRESS',
+            cliks: game.clicks,
+            currentPage: targetPage,
+            html: nextPageData.html
+        });
+    }catch (error) {
+        console.error('Errore durante la mossa:', error);
+        next({status: 500, message: 'Errore del server durante la mossa'});
+    }
+};
+            
+        
