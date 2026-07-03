@@ -1,4 +1,3 @@
-// game.component.ts
 import { Component, inject } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { RestBackendService } from '../../services/rest-backend.service'; 
@@ -8,7 +7,7 @@ import { RestBackendService } from '../../services/rest-backend.service';
   templateUrl: './game.html',
   styleUrl: './game.css'
 })
-export class GameComponent {
+export class Game {
   sanitizer = inject(DomSanitizer);
   restService = inject(RestBackendService);
   safeWikiHtml: SafeHtml = '';
