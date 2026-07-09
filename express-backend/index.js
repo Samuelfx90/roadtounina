@@ -18,7 +18,7 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.use(express.json());
 app.use('/api/auth', authRoutes);
-
+app.use('/api/games', gameRoutes);
 sequelize.sync({alter: true}).then(() => {
     console.log('Database sincronizzato');
     app.listen(PORT, () => {
