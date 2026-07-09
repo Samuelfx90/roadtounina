@@ -1,7 +1,8 @@
 import express from 'express';
 import dotenv from 'dotenv';
 import { sequelize } from './models/index.js';
-import authRoutes from './routes/authroutes.js';
+import authRoutes from './routes/authRoutes.js';
+import gameRoutes from './routes/gameRoutes.js';
 import cors from 'cors';
 
 dotenv.config();

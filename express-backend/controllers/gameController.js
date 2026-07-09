@@ -1,4 +1,5 @@
 import { getRandomPage } from '../services/wikipediaService.js';
+import { Sequelize } from 'sequelize';
 import Game from '../models/Game.js';
 import Move from '../models/Move.js';
 
@@ -99,7 +100,7 @@ export const getHistory = async (req, res, next) => {
                     attributes: ['pageName', 'stepOrder'] 
                 }
             ],
-            order: [['endTime', 'DESC']
+            order: [['endTime', 'DESC'],
             [Move, 'stepOrder', 'ASC']
             ],
             limit: 20
@@ -121,5 +122,39 @@ export const getHistory = async (req, res, next) => {
     } catch (error) {
         console.error('Errore durante il recupero della cronologia:', error);
         next({ status: 500, message: 'Errore del server durante il recupero della cronologia' });
+    }
+};
+
+export const getLeaderboard = async (req, res, next) => {
+    try {
+        const leaderboard = await Game.findAll({
+            where: { status: 'WON' },
+            attributes: [
+                'userId',
+                [Sequelize.fn('MIN', Sequelize.col('clicks')), 'bestScore'],
+                [Sequelize.fn('COUNT', Sequelize.col('Game.id')), 'totalWins']
+            ],
+            include: [
+                {
+                    model: User,
+                    attributes: ['username']
+                }
+            ],
+            group: ['userId', 'User.id', 'User.username'],
+            order: [
+                [Sequelize.literal('bestScore'), 'ASC'],
+                [Sequelize.literal('totalWins'), 'DESC']
+            ],
+            limit: 10
+        });
+        const formattedLeaderboard = leaderboard.map(entry => ({
+            player: entry.User.username,
+            bestScore: entry.getDataValue('bestScore'),
+            totalWins: entry.getDataValue('totalWins')
+        }));
+        res.status(200).json(formattedLeaderboard);
+    } catch (error) {
+        console.error('Errore durante il recupero della classifica:', error);
+        next({ status: 500, message: 'Errore del server durante il recupero della classifica' });
     }
 };
