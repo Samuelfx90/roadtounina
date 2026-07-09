@@ -1,3 +1,4 @@
+import * as cheerio from 'cheerio';
 const WIKIPEDIA_API_URL = 'https://it.wikipedia.org/w/api.php';
 
 export const getRandomPage = async () => {
@@ -39,9 +40,23 @@ export const getPageData = async (pageTitle) => {
         const links = data.parse.links
         .filter(link => link.ns === 0 && link.exists !== undefined)
         .map(link => link['*']);
+        const $ = cheerio.load(html);
+        $('.mw-editsection, .reflist, .reference, .navbox, .infobox, .sistersitebox, .metadata').remove();
+        $('a').each((i, el) => {
+            const $el = $(el);
+            const title = $el.attr('title');
+            if (title && validLinks.includes(title)) {
+                $el.removeAttr('href');
+                $el.attr('data-wiki-link', title);
+                $el.addClass('wiki-game-link'); 
+            } else {
+                $el.replaceWith($el.text());
+            }
+        });
+        const sanitizedHtml = $.html();
         return {
              title: data.parse.title,
-             html: html,
+             html: sanitizedHtml,
              links: links
         };
     } catch (error) {

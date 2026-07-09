@@ -67,15 +67,15 @@ export const makeMove = async (req, res, next) => {
             return res.status(200).json({
                 status: 'WON',
                 message: 'Hai vinto la partita!',
-                cliks: game.clicks,
+                clicks: game.clicks,
                 totalTime: totalTime
             });
         }
         await game.save();
         const nextPageData = await getPageData(targetPage);
-        res.status(200).json({
+        res.status(201).json({
             status: 'IN_PROGRESS',
-            cliks: game.clicks,
+            clicks: game.clicks,
             currentPage: targetPage,
             html: nextPageData.html
         });
@@ -84,5 +84,42 @@ export const makeMove = async (req, res, next) => {
         next({status: 500, message: 'Errore del server durante la mossa'});
     }
 };
-            
-        
+
+export const getHistory = async (req, res, next) => {
+    try {
+        const history = await Game.findAll({
+            where: { status: 'WON' },
+            include: [
+                {
+                    model: User,
+                    attributes: ['username']
+                },
+                {
+                    model: Move,
+                    attributes: ['pageName', 'stepOrder'] 
+                }
+            ],
+            order: [['endTime', 'DESC']
+            [Move, 'stepOrder', 'ASC']
+            ],
+            limit: 20
+        });
+        const formattedHistory = history.map(game => {
+            const totalTime = game.endTime && game.startTime 
+            ? (game.endTime - game.startTime) / 1000 : 0;
+            return {
+                id: game.id,
+                player: game.User.username,
+                startPage: game.startPage,
+                targetPage: game.targetPage,
+                clicks: game.clicks,
+                totalTime: totalTime,
+                path: game.Moves.map(move => move.pageName)
+            };
+        });
+        res.status(200).json(formattedHistory);
+    } catch (error) {
+        console.error('Errore durante il recupero della cronologia:', error);
+        next({ status: 500, message: 'Errore del server durante il recupero della cronologia' });
+    }
+};
