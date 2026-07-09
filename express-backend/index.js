@@ -19,6 +19,13 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/games', gameRoutes);
+app.use((err, req, res, next) => {
+    console.error(err); 
+    res.status(err.status || 500).json({
+        error: true,
+        message: err.message || "Errore interno del server"
+    });
+});
 sequelize.sync({alter: true}).then(() => {
     console.log('Database sincronizzato');
     app.listen(PORT, () => {

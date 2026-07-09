@@ -45,7 +45,7 @@ export const getPageData = async (pageTitle) => {
         $('a').each((i, el) => {
             const $el = $(el);
             const title = $el.attr('title');
-            if (title && validLinks.includes(title)) {
+            if (title && links.includes(title)) {
                 $el.removeAttr('href');
                 $el.attr('data-wiki-link', title);
                 $el.addClass('wiki-game-link'); 

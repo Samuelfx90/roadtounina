@@ -1,4 +1,5 @@
 import { getRandomPage } from '../services/wikipediaService.js';
+import { getPageData } from '../services/wikipediaService.js';
 import { Sequelize } from 'sequelize';
 import Game from '../models/Game.js';
 import Move from '../models/Move.js';

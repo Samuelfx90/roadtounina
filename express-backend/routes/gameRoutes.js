@@ -1,13 +1,13 @@
 import express from 'express';
 import { startGame, makeMove, getHistory, getLeaderboard } from '../controllers/gameController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
+import { authenticateToken } from '../middleware/auth.js';
 
 const router = express.Router();
 //private
-router.post('/games', authenticateToken, startGame);
-router.post('/games/:gameId/moves', authenticateToken, makeMove);
+router.post('/', authenticateToken, startGame);
+router.post('/:gameId/moves', authenticateToken, makeMove);
 //pubbliche
-router.get('/games/history', getHistory);
-router.get('/games/leaderboard', getLeaderboard);
+router.get('/history', getHistory);
+router.get('/leaderboard', getLeaderboard);
 
 export default router;
