@@ -35,7 +35,15 @@ export class Game implements OnInit, OnDestroy {
           this.avviaNuovaPartita();
         }
       },
-      error: () => this.avviaNuovaPartita()
+      error: (err) => {
+        if (err.status === 404) {
+           console.log("Nessuna partita in sospeso trovata, ne avvio una nuova.");
+           this.avviaNuovaPartita();
+        } else {
+           console.error("ATTENZIONE: Errore imprevisto in getCurrentGame:", err);
+           this.avviaNuovaPartita(); 
+        }
+      }
     });
   }
 
