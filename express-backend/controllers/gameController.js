@@ -159,3 +159,42 @@ export const getLeaderboard = async (req, res, next) => {
         next({ status: 500, message: 'Errore del server durante il recupero della classifica' });
     }
 };
+
+export const getCurrentGame = async (req, res, next) => {
+    try {
+        const userId = req.user.id;
+        const currentGame = await Game.findOne({
+            where: {
+                userId: userId,
+                status: 'IN_PROGRESS'
+            },
+            include: [
+                {
+                    model: Move,
+                    as: 'moves'
+                }
+            ],
+            order: [[{ model: Move, as: 'moves' }, 'stepOrder', 'ASC']]
+        });
+
+        if (!currentGame) {
+            return res.status(404).json({ message: 'Nessuna partita in corso trovata' });
+        }
+
+        const lastMove = currentGame.moves.length > 0 ? currentGame.moves[currentGame.moves.length - 1] : null;
+        const currentPageTitle = lastMove ? lastMove.pageName : currentGame.startPage;
+        const currentPageData = await getPageData(currentPageTitle);
+
+        res.status(200).json({
+            id: currentGame.id,
+            startPage: currentGame.startPage,
+            targetPage: currentGame.targetPage,
+            clicks: currentGame.clicks,
+            currentPage: currentPageTitle,
+            html: currentPageData.html
+        });
+    } catch (error) {
+        console.error('Errore durante il recupero della partita corrente:', error);
+        next({ status: 500, message: 'Errore del server durante il recupero della partita corrente' });
+    }
+};
