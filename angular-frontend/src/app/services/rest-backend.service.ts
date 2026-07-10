@@ -23,6 +23,12 @@ export class RestBackendService {
         return this.http.get<{ html: string }>(`${this.baseUrl}/wiki/${encodeURIComponent(pageName)}`);
     }
     getLeaderboard(): Observable<any[]> {
-      return this.http.get<any[]>(`${this.baseUrl}/games/leaderboard`);
+    return this.http.get<any[]>(`${this.baseUrl}/games/leaderboard`);
+    }
+    getMyStats(): Observable<any> {
+        return this.http.get<any>(`${this.baseUrl}/games/mystats`);
+    }
+    getHistory(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/games/history`);
     }
 }

@@ -27,7 +27,7 @@
           <span class="w-32 text-right">CLICK</span>
         </div>
 
-        @for (player of players(); track player.username; let i = $index) {
+        @for (player of players(); track player.player; let i = $index) {
           <div 
             class="flex items-center justify-between border-4 border-black p-4 font-bold transition-transform hover:-translate-y-1"
             [class.bg-unina-gold]="i === 0"
@@ -42,12 +42,13 @@
             </div>
             
             <div class="flex-1 text-lg">
-              {{ player.user?.username || player.username }}
+              {{ player.player }}
               @if (i === 0) { <span class="ml-2 text-2xl">👑</span> }
             </div>
             
-            <div class="w-32 text-right font-pixel text-xl">
-              {{ player.clicks }}
+            <div class="w-32 text-right font-pixel text-xl flex flex-col">
+              <span>{{ player.bestScore }}</span>
+              <span class="text-xs font-sans font-normal opacity-70 leading-none mt-1">{{ player.totalWins }} vittorie</span>
             </div>
             
           </div>

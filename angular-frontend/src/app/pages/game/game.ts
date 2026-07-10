@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router'; 
 import { RestBackendService } from '../../services/rest-backend.service'; 
@@ -14,18 +14,17 @@ export class Game implements OnInit, OnDestroy {
   sanitizer = inject(DomSanitizer);
   restService = inject(RestBackendService);
   router = inject(Router);
-  safeWikiHtml: SafeHtml = '';
   currentGameId: number | null = null; 
-
-  clicks: number = 0;
-  targetPage: string = 'Universita_degli_Studi_di_Napoli_Federico_II';
-  elapsedSeconds: number = 0;
-  formattedTime: string = '00:00';
-
   private timerSub?: Subscription;
+  elapsedSeconds: number = 0;
 
-  ngOnInit() {this.inizializzaPartita();}
-  ngOnDestroy() {this.stopTimer();}
+  safeWikiHtml = signal<SafeHtml>('');
+  clicks = signal<number>(0);
+  targetPage = signal<string>('Caricamento...');
+  formattedTime = signal<string>('00:00');
+
+  ngOnInit() { this.inizializzaPartita(); }
+  ngOnDestroy() { this.stopTimer(); }
 
   inizializzaPartita() {
     this.restService.getCurrentGame().subscribe({
@@ -36,21 +35,23 @@ export class Game implements OnInit, OnDestroy {
           this.avviaNuovaPartita();
         }
       },
-      error: () => this.avviaNuovaPartita() // Fallback se non ci sono partite
+      error: () => this.avviaNuovaPartita()
     });
   }
 
   avviaNuovaPartita() {
     this.restService.startGame().subscribe({
       next: (response) => {
-        console.log("Nuova partita avviata:", response);//debug
+        console.log("Nuova partita avviata:", response);
         if (!response.html) {
-          console.error("ATTENZIONE: Il backend non ha inviato l'HTML!");//debug
+          console.error("ATTENZIONE: Il backend non ha inviato l'HTML!");
         }
         this.currentGameId = response.gameId;
-        this.clicks = 0;
+        this.clicks.set(0);
         this.elapsedSeconds = 0;
-        this.loadPageData(response.html || '<p>Errore: HTML non disponibile</p>');
+        this.targetPage.set(response.targetPage || 'Obiettivo sconosciuto'); 
+        this.safeWikiHtml.set(this.sanitizer.bypassSecurityTrustHtml(response.html || '<p>Errore: HTML non disponibile</p>'));
+        
         this.startTimer();
       },
       error: (err) => {
@@ -60,28 +61,31 @@ export class Game implements OnInit, OnDestroy {
   }
 
   riprendiPartita(game: any) {
-    console.log("Riprendo partita esistente:", game);//debug
+    console.log("Riprendo partita esistente:", game);
     this.currentGameId = game.id;
-    this.clicks = game.clicks;
-    // Calcola i secondi passati basandoti sul backend se possibile, altrimenti riparti
+    this.clicks.set(game.clicks);
     this.elapsedSeconds = 0; 
+    this.targetPage.set(game.targetPage || 'Obiettivo sconosciuto');
+  
+    if (game.html) {
+      this.safeWikiHtml.set(this.sanitizer.bypassSecurityTrustHtml(game.html));
+    } else {
+      console.warn("ATTENZIONE: Il backend non ha inviato l'HTML della partita esistente!");
+      this.safeWikiHtml.set(this.sanitizer.bypassSecurityTrustHtml('<p>Errore: HTML non disponibile</p>'));
+    }
     this.startTimer();
-    // NOTA: il backend qui dovrebbe fornirti l'HTML della pagina CORRENTE salvata nel DB
-    // Se non lo fa nella GET, dovrai fare una chiamata a parte.
-    if(game.html) this.loadPageData(game.html);
-    else console.warn("ATTENZIONE: Il backend non ha inviato l'HTML della partita esistente!");//debug
   }
 
   loadPageData(rawHtml: string) {
-    this.safeWikiHtml = this.sanitizer.bypassSecurityTrustHtml(rawHtml);
+    this.safeWikiHtml.set(this.sanitizer.bypassSecurityTrustHtml(rawHtml));
   }
 
   onWikiLinkClick(event: MouseEvent) {
-    const target= event.target as HTMLElement;
-    const anchor= target.closest('a.wiki-game-link');
+    const target = event.target as HTMLElement;
+    const anchor = target.closest('a.wiki-game-link');
     if(!anchor) return; 
     event.preventDefault();
-    const targetTitle= anchor.getAttribute('data-wiki-link');
+    const targetTitle = anchor.getAttribute('data-wiki-link');
     if(!targetTitle) {
       console.warn("Link esterno o senza titolo ignorato:", anchor);
       return;
@@ -90,17 +94,17 @@ export class Game implements OnInit, OnDestroy {
     this.makeMove(targetTitle);
   }
   
-  makeMove(targetPage: string) {
+  makeMove(targetTitle: string) {
       if (!this.currentGameId) return;
-      this.restService.makeMove(this.currentGameId, targetPage).subscribe({
+      this.restService.makeMove(this.currentGameId, targetTitle).subscribe({
           next: (response) => {
               if (response.status === 'WON') {
                   this.stopTimer();
-                  alert(`Vittoria! Tempo: ${this.formattedTime}, Passaggi: ${response.clicks}`);
+                  alert(`Vittoria! Tempo: ${this.formattedTime()}, Passaggi: ${response.clicks}`);
                   this.router.navigate(['/dashboard']);
-              }else{
-                  this.clicks = response.clicks;
-                  this.loadPageData(response.html || '<p>Errore: HTML non disponibile</p>');//debug
+              } else {
+                  this.clicks.set(response.clicks);
+                  this.loadPageData(response.html || '<p>Errore: HTML non disponibile</p>');
                   window.scrollTo(0, 0); 
               }
           },
@@ -117,10 +121,9 @@ export class Game implements OnInit, OnDestroy {
       this.elapsedSeconds++;
       const minutes = Math.floor(this.elapsedSeconds / 60).toString().padStart(2, '0');
       const seconds = (this.elapsedSeconds % 60).toString().padStart(2, '0');
-      this.formattedTime = `${minutes}:${seconds}`;
+      this.formattedTime.set(`${minutes}:${seconds}`);
     });
   }
-
   stopTimer() {
     if (this.timerSub) {
       this.timerSub.unsubscribe();
