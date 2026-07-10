@@ -207,3 +207,35 @@ export const getCurrentGame = async (req, res, next) => {
         next({ status: 500, message: 'Errore del server durante il recupero della partita corrente' });
     }
 };
+
+export const getMyStats = async (req, res, next) => {
+    try {
+        const userId = req.user.id;
+        
+        // Prendiamo tutte le partite vinte da questo utente
+        const myGames = await Game.findAll({
+            where: { userId: userId, status: 'WON' }
+        });
+
+        const gamesWon = myGames.length;
+        let minClicks = null;
+        let bestTime = null; // in secondi
+
+        // Calcoliamo i record
+        myGames.forEach(game => {
+            if (minClicks === null || game.clicks < minClicks) minClicks = game.clicks;
+            
+            const time = (game.endTime - game.startTime) / 1000;
+            if (bestTime === null || time < bestTime) bestTime = time;
+        });
+
+        res.status(200).json({
+            gamesWon: gamesWon,
+            minClicks: minClicks || 0,
+            bestTime: bestTime || 0
+        });
+    } catch (error) {
+        console.error('Errore stats:', error);
+        next({ status: 500, message: 'Errore nel recupero statistiche' });
+    }
+};
