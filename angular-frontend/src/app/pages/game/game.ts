@@ -43,10 +43,14 @@ export class Game implements OnInit, OnDestroy {
   avviaNuovaPartita() {
     this.restService.startGame().subscribe({
       next: (response) => {
+        console.log("Nuova partita avviata:", response);//debug
+        if (!response.html) {
+          console.error("ATTENZIONE: Il backend non ha inviato l'HTML!");//debug
+        }
         this.currentGameId = response.gameId;
         this.clicks = 0;
         this.elapsedSeconds = 0;
-        this.loadPageData(response.html);
+        this.loadPageData(response.html || '<p>Errore: HTML non disponibile</p>');
         this.startTimer();
       },
       error: (err) => {
@@ -56,6 +60,7 @@ export class Game implements OnInit, OnDestroy {
   }
 
   riprendiPartita(game: any) {
+    console.log("Riprendo partita esistente:", game);//debug
     this.currentGameId = game.id;
     this.clicks = game.clicks;
     // Calcola i secondi passati basandoti sul backend se possibile, altrimenti riparti
@@ -64,6 +69,7 @@ export class Game implements OnInit, OnDestroy {
     // NOTA: il backend qui dovrebbe fornirti l'HTML della pagina CORRENTE salvata nel DB
     // Se non lo fa nella GET, dovrai fare una chiamata a parte.
     if(game.html) this.loadPageData(game.html);
+    else console.warn("ATTENZIONE: Il backend non ha inviato l'HTML della partita esistente!");//debug
   }
 
   loadPageData(rawHtml: string) {
@@ -94,7 +100,7 @@ export class Game implements OnInit, OnDestroy {
                   this.router.navigate(['/dashboard']);
               }else{
                   this.clicks = response.clicks;
-                  this.loadPageData(response.html);
+                  this.loadPageData(response.html || '<p>Errore: HTML non disponibile</p>');//debug
                   window.scrollTo(0, 0); 
               }
           },

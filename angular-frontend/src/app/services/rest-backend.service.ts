@@ -22,4 +22,7 @@ export class RestBackendService {
     getWikiPageHtml(pageName: string): Observable<{ html: string }> {
         return this.http.get<{ html: string }>(`${this.baseUrl}/wiki/${encodeURIComponent(pageName)}`);
     }
+    getLeaderboard(): Observable<any[]> {
+      return this.http.get<any[]>(`${this.baseUrl}/games/leaderboard`);
+    }
 }
