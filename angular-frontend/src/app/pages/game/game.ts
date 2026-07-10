@@ -72,7 +72,7 @@ export class Game implements OnInit, OnDestroy {
 
   onWikiLinkClick(event: MouseEvent) {
     const target= event.target as HTMLElement;
-    const anchor= target.closest('a');
+    const anchor= target.closest('a.wiki-game-link');
     if(!anchor) return; 
     event.preventDefault();
     const targetTitle= anchor.getAttribute('data-wiki-link');
