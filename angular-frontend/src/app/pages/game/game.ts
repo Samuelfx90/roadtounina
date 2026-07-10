@@ -76,7 +76,6 @@ export class Game implements OnInit, OnDestroy {
     if(!anchor) return; 
     event.preventDefault();
     const targetTitle= anchor.getAttribute('data-wiki-link');
-    //const href= anchor.getAttribute('href');
     if(!targetTitle) {
       console.warn("Link esterno o senza titolo ignorato:", anchor);
       return;
