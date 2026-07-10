@@ -31,16 +31,15 @@
           <div>
             <p class="text-sm text-gray-500 mb-2 font-bold uppercase">Percorso effettuato:</p>
             <div class="flex flex-wrap items-center gap-2 text-sm">
-              
               <span class="bg-gray-200 px-2 py-1 border border-black font-semibold">{{ game.startPage }}</span>
-              
-              @for (step of game.path; track step) {
-                <span class="text-unina-red font-bold">➔</span>
-                <span class="bg-gray-100 px-2 py-1 border border-black">{{ step }}</span>
-              }
-              
-              <span class="text-arcade-green font-bold">➔</span>
-              <span class="bg-arcade-green text-white px-2 py-1 border border-black font-bold">{{ game.targetPage }}</span>
+                @for (step of game.path; track step; let isFirst = $first; let isLast = $last) {
+                    @if (!isFirst && !isLast) {
+                        <span class="text-unina-red font-bold">➔</span>
+                        <span class="bg-gray-100 px-2 py-1 border border-black">{{ step }}</span>
+                    }
+                }
+                <span class="text-arcade-green font-bold">➔</span>
+                <span class="bg-arcade-green text-white px-2 py-1 border border-black font-bold">{{ game.targetPage }}</span>
             </div>
           </div>
         </div>

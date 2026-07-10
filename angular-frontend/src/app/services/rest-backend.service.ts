@@ -7,7 +7,7 @@ import { environment } from '../../environments/environment';
   providedIn: 'root'
 })
 export class RestBackendService {
-    private baseUrl = environment.apiUrl; // Cambia con l'URL del tuo backend
+    private baseUrl = environment.apiUrl; 
     private http = inject(HttpClient);
     startGame(): Observable<any> {
         return this.http.post(`${this.baseUrl}/games`, {});
@@ -18,7 +18,6 @@ export class RestBackendService {
     getCurrentGame(): Observable<any> {
         return this.http.get(`${this.baseUrl}/games/current`);
     }
-    //rivedi
     getWikiPageHtml(pageName: string): Observable<{ html: string }> {
         return this.http.get<{ html: string }>(`${this.baseUrl}/wiki/${encodeURIComponent(pageName)}`);
     }

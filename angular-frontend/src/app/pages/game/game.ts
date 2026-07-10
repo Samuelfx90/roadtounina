@@ -29,13 +29,19 @@ export class Game implements OnInit, OnDestroy {
   inizializzaPartita() {
     this.restService.getCurrentGame().subscribe({
       next: (game) => {
+        console.log("dentro next");
         if (game && game.status === 'IN_PROGRESS') {
+          console.log("prima di riprendiPartita");
           this.riprendiPartita(game);
+          console.log("dopo riprendiPartita");
         } else {
+          console.log("prima di avviaNuovaPartita");
           this.avviaNuovaPartita();
+          console.log("dopo avviaNuovaPartita");
         }
       },
       error: (err) => {
+        console.log("Errore in getCurrentGame:", err);
         if (err.status === 404) {
            console.log("Nessuna partita in sospeso trovata, ne avvio una nuova.");
            this.avviaNuovaPartita();
