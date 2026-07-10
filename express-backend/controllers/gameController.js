@@ -1,14 +1,15 @@
 import { getRandomPage } from '../services/wikipediaService.js';
 import { getPageData } from '../services/wikipediaService.js';
 import { Sequelize } from 'sequelize';
-import Game from '../models/Game.js';
-import Move from '../models/Move.js';
-import User from '../models/User.js';
+import { sequelize } from '../models/database.js';
+import { Game , Move, User } from '../models/database.js';
 
 const TARGET_PAGE = 'Università degli Studi di Napoli Federico II';
 
 export const startGame = async (req, res, next) => {
     try {
+        console.log("--- START GAME ---");
+        console.log("Dati utente dal Token:", req.user);
         const startPage = await getRandomPage();
         const startPageData = await getPageData(startPage);
         if (!startPageData) {
@@ -173,7 +174,11 @@ export const getLeaderboard = async (req, res, next) => {
 export const getCurrentGame = async (req, res, next) => {
     try {
         const userId = req.user.id;
-        const currentGame = await Game.findOne({
+        console.log("--- CERCO PARTITA SOSPESA ---");
+        console.log("Cerco per UserID:", userId);
+        // BUGFIX SEQUELIZE: Usiamo findAll invece di findOne.
+        // Evita il bug della query "LIMIT 1" difettosa su SQLite con include
+        const games = await Game.findAll({
             where: {
                 userId: userId,
                 status: 'IN_PROGRESS'
@@ -183,23 +188,47 @@ export const getCurrentGame = async (req, res, next) => {
                     model: Move,
                     as: 'moves'
                 }
-            ],
-            order: [[{ model: Move, as: 'moves' }, 'stepOrder', 'ASC']]
+            ]
         });
-
-        if (!currentGame) {
+        console.log("Partite sospese trovate:", games.length);
+        //console.log("Dettagli partite sospese:", games.map(g => ({ id: g.id, startPage: g.startPage, targetPage: g.targetPage, clicks: g.clicks })));
+        // Se l'array è vuoto, non c'è davvero nessuna partita in corso
+        if (!games || games.length === 0) {
+            console.log("Nessuna partita in corso trovata");
             return res.status(404).json({ message: 'Nessuna partita in corso trovata' });
         }
 
-        const lastMove = currentGame.moves.length > 0 ? currentGame.moves[currentGame.moves.length - 1] : null;
-        const currentPageTitle = lastMove ? lastMove.pageName : currentGame.startPage;
-        const currentPageData = await getPageData(currentPageTitle);
+        // Se ci sono più partite appese (es. per vecchi bug), prendiamo sempre la più recente
+        const currentGame = games[games.length - 1];
+        console.table({
+            id: currentGame.id,
+            startPage: currentGame.startPage,
+            targetPage: currentGame.targetPage,
+            clicks: currentGame.clicks,
+            movesCount: currentGame.moves ? currentGame.moves.length : 0
+        });
 
+        // Riordiniamo le mosse manualmente tramite Javascript per evitare l'errore SQL
+        if (currentGame.moves && currentGame.moves.length > 0) {
+            console.log("dentro sort");
+            currentGame.moves.sort((a, b) => a.stepOrder - b.stepOrder);
+        }
+        console.log("dopo sort");
+
+        const lastMove = currentGame.moves && currentGame.moves.length > 0 
+            ? currentGame.moves[currentGame.moves.length - 1] 
+            : null;
+            
+        const currentPageTitle = lastMove ? lastMove.pageName : currentGame.startPage;
+        console.log("Pagina corrente:", currentPageTitle);
+        const currentPageData = await getPageData(currentPageTitle);
+        console.log("HTML della pagina corrente recuperato con successo");
         res.status(200).json({
             id: currentGame.id,
             startPage: currentGame.startPage,
             targetPage: currentGame.targetPage,
             clicks: currentGame.clicks,
+            status: currentGame.status,
             currentPage: currentPageTitle,
             html: currentPageData.html
         });

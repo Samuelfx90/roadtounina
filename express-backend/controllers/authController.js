@@ -1,6 +1,8 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import User  from "../models/User.js";
+import { User }  from "../models/database.js";
+import { Sequelize } from "sequelize";
+import { sequelize } from "../models/database.js";
 
 export const register = async (req, res) => {
     try {

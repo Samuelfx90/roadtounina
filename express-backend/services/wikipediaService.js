@@ -1,5 +1,7 @@
 import * as cheerio from 'cheerio';
+
 const WIKIPEDIA_API_URL = 'https://it.wikipedia.org/w/api.php';
+const USER_AGENT = "RoadToUnina/1.0 (vera.email@studenti.unina.it)";
 
 export const getRandomPage = async () => {
     const params = new URLSearchParams({
@@ -12,7 +14,16 @@ export const getRandomPage = async () => {
     });
 
     try {
-        const response = await fetch(`${WIKIPEDIA_API_URL}?${params.toString()}`);
+        // Passiamo l'header User-Agent al fetch
+        const response = await fetch(`${WIKIPEDIA_API_URL}?${params.toString()}`, {
+            headers: { 'User-Agent': USER_AGENT }
+        });
+
+        // Intercettiamo gli errori HTTP (es. 429 Too Many Requests) prima di fare il parse JSON
+        if (!response.ok) {
+            throw new Error(`Errore API Wikipedia: ${response.status} ${response.statusText}`);
+        }
+
         const data = await response.json();
         const randomPage = data.query.random[0];
         return randomPage.title;
@@ -33,14 +44,27 @@ export const getPageData = async (pageTitle) => {
     });
 
     try {
-        const response = await fetch(`${WIKIPEDIA_API_URL}?${params.toString()}`);
+        // Passiamo l'header User-Agent anche qui
+        const response = await fetch(`${WIKIPEDIA_API_URL}?${params.toString()}`, {
+            headers: { 'User-Agent': USER_AGENT }
+        });
+
+        // Intercettiamo gli errori HTTP prima di fare il parse JSON
+        if (!response.ok) {
+            throw new Error(`Errore API Wikipedia: ${response.status} ${response.statusText}`);
+        }
+
         const data = await response.json();
         if (data.error) throw new Error(data.error.info);
+
         const html = data.parse.text['*'];
         const links = data.parse.links
         .filter(link => link.ns === 0 && link.exists !== undefined)
         .map(link => link['*']);
+
         const $ = cheerio.load(html);
+        
+        // Pulizia del DOM invariata
         $('.mw-editsection, .reflist, .reference, .navbox, .infobox, .sistersitebox, .metadata').remove();
         $('a').each((i, el) => {
             const $el = $(el);
@@ -53,7 +77,9 @@ export const getPageData = async (pageTitle) => {
                 $el.replaceWith($el.text());
             }
         });
+
         const sanitizedHtml = $('body').html();
+        
         return {
              title: data.parse.title,
              html: sanitizedHtml,
