@@ -15,3 +15,15 @@ body {
   background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
   background-size: 20px 20px; /* Effetto griglia in background */
 }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
