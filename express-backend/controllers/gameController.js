@@ -3,12 +3,17 @@ import { getPageData } from '../services/wikipediaService.js';
 import { Sequelize } from 'sequelize';
 import Game from '../models/Game.js';
 import Move from '../models/Move.js';
+import User from '../models/User.js';
 
 const TARGET_PAGE = 'Università degli Studi di Napoli Federico II';
 
 export const startGame = async (req, res, next) => {
     try {
         const startPage = await getRandomPage();
+        const startPageData = await getPageData(startPage);
+        if (!startPageData) {
+            return res.status(500).json({ message: 'Errore nel recupero della pagina iniziale' });
+        }
         const newGame = await Game.create({ 
             userId: req.user.id,
             startPage: startPage, 
@@ -24,7 +29,8 @@ export const startGame = async (req, res, next) => {
             message: 'Nuova partita iniziata',
             gameId: newGame.id,
             startPage: startPage,
-            targetPage: TARGET_PAGE
+            targetPage: TARGET_PAGE,
+            html: startPageData.html
         });
     } catch (error) {
         console.error('Errore durante l\'avvio della partita:', error);
@@ -94,10 +100,12 @@ export const getHistory = async (req, res, next) => {
             include: [
                 {
                     model: User,
+                    as: 'user',
                     attributes: ['username']
                 },
                 {
                     model: Move,
+                    as: 'moves',
                     attributes: ['pageName', 'stepOrder'] 
                 }
             ],
@@ -111,12 +119,12 @@ export const getHistory = async (req, res, next) => {
             ? (game.endTime - game.startTime) / 1000 : 0;
             return {
                 id: game.id,
-                player: game.User.username,
+                player: game.user.username,
                 startPage: game.startPage,
                 targetPage: game.targetPage,
                 clicks: game.clicks,
                 totalTime: totalTime,
-                path: game.Moves.map(move => move.pageName)
+                path: game.moves.map(move => move.pageName)
             };
         });
         res.status(200).json(formattedHistory);
@@ -138,10 +146,11 @@ export const getLeaderboard = async (req, res, next) => {
             include: [
                 {
                     model: User,
+                    as: 'user',
                     attributes: ['username']
                 }
             ],
-            group: ['userId', 'User.id', 'User.username'],
+            group: ['userId', 'user.id', 'user.username'],
             order: [
                 [Sequelize.literal('bestScore'), 'ASC'],
                 [Sequelize.literal('totalWins'), 'DESC']
@@ -149,7 +158,7 @@ export const getLeaderboard = async (req, res, next) => {
             limit: 10
         });
         const formattedLeaderboard = leaderboard.map(entry => ({
-            player: entry.User.username,
+            player: entry.user.username,
             bestScore: entry.getDataValue('bestScore'),
             totalWins: entry.getDataValue('totalWins')
         }));

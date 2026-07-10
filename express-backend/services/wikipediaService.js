@@ -53,7 +53,7 @@ export const getPageData = async (pageTitle) => {
                 $el.replaceWith($el.text());
             }
         });
-        const sanitizedHtml = $.html();
+        const sanitizedHtml = $('body').html();
         return {
              title: data.parse.title,
              html: sanitizedHtml,
