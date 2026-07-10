@@ -109,8 +109,9 @@ export const getHistory = async (req, res, next) => {
                     attributes: ['pageName', 'stepOrder'] 
                 }
             ],
-            order: [['endTime', 'DESC'],
-            [Move, 'stepOrder', 'ASC']
+            order: [
+                ['endTime', 'DESC'],
+                [{ model: Move, as: 'moves' }, 'stepOrder', 'ASC']
             ],
             limit: 20
         });
@@ -119,12 +120,12 @@ export const getHistory = async (req, res, next) => {
             ? (game.endTime - game.startTime) / 1000 : 0;
             return {
                 id: game.id,
-                player: game.user.username,
+                player: game.user ? game.user.username : 'Utente Sconosciuto',
                 startPage: game.startPage,
                 targetPage: game.targetPage,
                 clicks: game.clicks,
                 totalTime: totalTime,
-                path: game.moves.map(move => move.pageName)
+                path: game.moves ? game.moves.map(move => move.pageName) : []
             };
         });
         res.status(200).json(formattedHistory);
@@ -158,7 +159,7 @@ export const getLeaderboard = async (req, res, next) => {
             limit: 10
         });
         const formattedLeaderboard = leaderboard.map(entry => ({
-            player: entry.user.username,
+            player: entry.user ? entry.user.username : 'Utente Sconosciuto',
             bestScore: entry.getDataValue('bestScore'),
             totalWins: entry.getDataValue('totalWins')
         }));
