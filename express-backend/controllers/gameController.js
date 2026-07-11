@@ -1,6 +1,6 @@
 import { getRandomPage } from '../services/wikipediaService.js';
 import { getPageData } from '../services/wikipediaService.js';
-import { Sequelize } from 'sequelize';
+import { Sequelize, Op } from 'sequelize';
 import { sequelize } from '../models/database.js';
 import { Game , Move, User } from '../models/database.js';
 
@@ -97,7 +97,7 @@ export const makeMove = async (req, res, next) => {
 export const getHistory = async (req, res, next) => {
     try {
         const history = await Game.findAll({
-            where: { status: 'WON' },
+            where: { status:{[Op.or]: ['WON','FORFEIT']}},
             include: [
                 {
                     model: User,
@@ -126,7 +126,8 @@ export const getHistory = async (req, res, next) => {
                 targetPage: game.targetPage,
                 clicks: game.clicks,
                 totalTime: totalTime,
-                path: game.moves ? game.moves.map(move => move.pageName) : []
+                path: game.moves ? game.moves.map(move => move.pageName) : [],
+                status: game.status
             };
         });
         res.status(200).json(formattedHistory);
@@ -176,8 +177,6 @@ export const getCurrentGame = async (req, res, next) => {
         const userId = req.user.id;
         console.log("--- CERCO PARTITA SOSPESA ---");
         console.log("Cerco per UserID:", userId);
-        // BUGFIX SEQUELIZE: Usiamo findAll invece di findOne.
-        // Evita il bug della query "LIMIT 1" difettosa su SQLite con include
         const games = await Game.findAll({
             where: {
                 userId: userId,
@@ -191,14 +190,10 @@ export const getCurrentGame = async (req, res, next) => {
             ]
         });
         console.log("Partite sospese trovate:", games.length);
-        //console.log("Dettagli partite sospese:", games.map(g => ({ id: g.id, startPage: g.startPage, targetPage: g.targetPage, clicks: g.clicks })));
-        // Se l'array è vuoto, non c'è davvero nessuna partita in corso
         if (!games || games.length === 0) {
             console.log("Nessuna partita in corso trovata");
             return res.status(404).json({ message: 'Nessuna partita in corso trovata' });
         }
-
-        // Se ci sono più partite appese (es. per vecchi bug), prendiamo sempre la più recente
         const currentGame = games[games.length - 1];
         console.table({
             id: currentGame.id,
@@ -207,14 +202,12 @@ export const getCurrentGame = async (req, res, next) => {
             clicks: currentGame.clicks,
             movesCount: currentGame.moves ? currentGame.moves.length : 0
         });
-
-        // Riordiniamo le mosse manualmente tramite Javascript per evitare l'errore SQL
         if (currentGame.moves && currentGame.moves.length > 0) {
             console.log("dentro sort");
             currentGame.moves.sort((a, b) => a.stepOrder - b.stepOrder);
         }
         console.log("dopo sort");
-
+        
         const lastMove = currentGame.moves && currentGame.moves.length > 0 
             ? currentGame.moves[currentGame.moves.length - 1] 
             : null;
@@ -267,5 +260,32 @@ export const getMyStats = async (req, res, next) => {
     } catch (error) {
         console.error('Errore stats:', error);
         next({ status: 500, message: 'Errore nel recupero statistiche' });
+    }
+};
+
+export const abandonGame = async (req, res, next) => {
+    try {
+        const gameId = req.params.gameId;
+        const userId = req.user.id;
+        const game = await Game.findOne({ where: { id: gameId, userId: userId } });
+        if (!game) {
+            return res.status(404).json({ message: "Partita non trovata o non autorizzata" });
+        }
+        if (game.status === 'IN_PROGRESS') {
+            game.status = 'FORFEIT';
+            game.endTime = new Date();
+            await game.save();
+            return res.status(200).json({ 
+                message: "Partita abbandonata con successo",
+                status: game.status 
+            });
+        } else {
+            return res.status(400).json({ 
+                message: "Impossibile abbandonare: la partita è già terminata o vinta" 
+            });
+        }
+    } catch (error) {
+        console.error("Errore nell'abbandono della partita:", error);
+        next({ status: 500, message: 'Errore del server durante l\'abbandono' });
     }
 };
