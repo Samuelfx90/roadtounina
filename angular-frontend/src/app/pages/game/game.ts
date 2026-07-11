@@ -19,6 +19,7 @@ export class Game implements OnInit, OnDestroy {
   currentGameId: number | null = null; 
   private timerSub?: Subscription;
   elapsedSeconds: number = 0;
+  gameStartTime: Date | null=null;
 
   safeWikiHtml = signal<SafeHtml>('');
   clicks = signal<number>(0);
@@ -58,12 +59,9 @@ export class Game implements OnInit, OnDestroy {
   avviaNuovaPartita() {
     this.restService.startGame().subscribe({
       next: (response) => {
-        console.log("Nuova partita avviata:", response);
-        if (!response.html) {
-          console.error("ATTENZIONE: Il backend non ha inviato l'HTML!");
-        }
         this.currentGameId = response.gameId;
         this.clicks.set(0);
+        this.gameStartTime= new Date(response.startTime || Date.now());
         this.elapsedSeconds = 0;
         this.targetPage.set(response.targetPage || 'Obiettivo sconosciuto'); 
         this.safeWikiHtml.set(this.sanitizer.bypassSecurityTrustHtml(response.html || '<p>Errore: HTML non disponibile</p>'));
@@ -80,7 +78,7 @@ export class Game implements OnInit, OnDestroy {
     console.log("Riprendo partita esistente:", game);
     this.currentGameId = game.id;
     this.clicks.set(game.clicks);
-    this.elapsedSeconds = 0; 
+    this.gameStartTime = new Date(game.startTime || Date.now());
     this.targetPage.set(game.targetPage || 'Obiettivo sconosciuto');
   
     if (game.html) {
@@ -131,8 +129,6 @@ export class Game implements OnInit, OnDestroy {
       });
   }
 
-  // Aggiungi questo metodo all'interno della classe Game
-
   abbandonaPartita() {
     if (!this.currentGameId) return;
     console.log(this.currentGameId);
@@ -154,13 +150,26 @@ export class Game implements OnInit, OnDestroy {
 
   startTimer() {
     this.stopTimer();
+    this.updateTimeDisplay(); 
     this.timerSub = interval(1000).subscribe(() => {
-      this.elapsedSeconds++;
-      const minutes = Math.floor(this.elapsedSeconds / 60).toString().padStart(2, '0');
-      const seconds = (this.elapsedSeconds % 60).toString().padStart(2, '0');
-      this.formattedTime.set(`${minutes}:${seconds}`);
+      this.updateTimeDisplay();
     });
   }
+
+  updateTimeDisplay() {
+    if (!this.gameStartTime) return;
+    const now = new Date();
+    this.elapsedSeconds = Math.floor((now.getTime() - this.gameStartTime.getTime()) / 1000);
+    const hours = Math.floor(this.elapsedSeconds / 3600);
+    const minutes = Math.floor((this.elapsedSeconds % 3600) / 60).toString().padStart(2, '0');
+    const seconds = (this.elapsedSeconds % 60).toString().padStart(2, '0');
+    if (hours > 0) {
+      this.formattedTime.set(`${hours.toString().padStart(2, '0')}:${minutes}:${seconds}`);
+    } else {
+      this.formattedTime.set(`${minutes}:${seconds}`);
+    }
+  }
+
   stopTimer() {
     if (this.timerSub) {
       this.timerSub.unsubscribe();
