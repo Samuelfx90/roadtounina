@@ -31,7 +31,8 @@ export const startGame = async (req, res, next) => {
             gameId: newGame.id,
             startPage: startPage,
             targetPage: TARGET_PAGE,
-            html: startPageData.html
+            html: startPageData.html,
+            startTime: newGame.startTime
         });
     } catch (error) {
         console.error('Errore durante l\'avvio della partita:', error);
@@ -174,14 +175,13 @@ export const getLeaderboard = async (req, res, next) => {
 
 export const getCurrentGame = async (req, res, next) => {
     try {
-        const userId = req.user.id;
-        console.log("--- CERCO PARTITA SOSPESA ---");
-        console.log("Cerco per UserID:", userId);
+        const userId = req.user.id;        
         const games = await Game.findAll({
             where: {
                 userId: userId,
                 status: 'IN_PROGRESS'
             },
+            order: [['id', 'DESC']],
             include: [
                 {
                     model: Move,
@@ -189,33 +189,30 @@ export const getCurrentGame = async (req, res, next) => {
                 }
             ]
         });
-        console.log("Partite sospese trovate:", games.length);
+
         if (!games || games.length === 0) {
-            console.log("Nessuna partita in corso trovata");
             return res.status(404).json({ message: 'Nessuna partita in corso trovata' });
         }
-        const currentGame = games[games.length - 1];
-        console.table({
-            id: currentGame.id,
-            startPage: currentGame.startPage,
-            targetPage: currentGame.targetPage,
-            clicks: currentGame.clicks,
-            movesCount: currentGame.moves ? currentGame.moves.length : 0
-        });
+        if (games.length > 1) {
+            console.warn(`ATTENZIONE: Trovate ${games.length} partite in sospeso. Auto-pulizia in corso...`);
+            for (let i = 1; i < games.length; i++) {
+                games[i].status = 'FORFEIT';
+                games[i].endTime = new Date();
+                await games[i].save();
+            }
+        }
+        const currentGame = games[0]; 
         if (currentGame.moves && currentGame.moves.length > 0) {
-            console.log("dentro sort");
             currentGame.moves.sort((a, b) => a.stepOrder - b.stepOrder);
         }
-        console.log("dopo sort");
-        
+
         const lastMove = currentGame.moves && currentGame.moves.length > 0 
             ? currentGame.moves[currentGame.moves.length - 1] 
             : null;
             
         const currentPageTitle = lastMove ? lastMove.pageName : currentGame.startPage;
-        console.log("Pagina corrente:", currentPageTitle);
         const currentPageData = await getPageData(currentPageTitle);
-        console.log("HTML della pagina corrente recuperato con successo");
+
         res.status(200).json({
             id: currentGame.id,
             startPage: currentGame.startPage,
@@ -223,7 +220,8 @@ export const getCurrentGame = async (req, res, next) => {
             clicks: currentGame.clicks,
             status: currentGame.status,
             currentPage: currentPageTitle,
-            html: currentPageData.html
+            html: currentPageData.html,
+            startTime: currentGame.startTime 
         });
     } catch (error) {
         console.error('Errore durante il recupero della partita corrente:', error);
