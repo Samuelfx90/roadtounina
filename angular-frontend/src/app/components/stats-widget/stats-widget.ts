@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RestBackendService } from '../../services/rest-backend.service';
+import { Auth } from '../../services/auth'
 
 @Component({
   selector: 'app-stats-widget',
@@ -8,7 +9,9 @@ import { RestBackendService } from '../../services/rest-backend.service';
 })
 export class StatsWidget implements OnInit {
   private restService = inject(RestBackendService);
-  
+  private authService= inject(Auth);
+  isLoggedIn = this.authService.getIsLoggedIn();
+  user = this.authService.getUser(); 
   stats = signal<any>({ gamesWon: 0, minClicks: 0, bestTime: 0 });
 
   ngOnInit() {

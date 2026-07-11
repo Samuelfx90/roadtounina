@@ -3,15 +3,27 @@
   <ul class="space-y-3 font-semibold text-gray-800">
     <li class="flex justify-between border-b-2 border-gray-100 pb-2 items-center">
       <span>Partite Vinte</span> 
-      <span class="text-black text-xl font-pixel">{{ stats().gamesWon }}</span>
+      @if(isLoggedIn()){
+        <span class="text-black text-xl font-pixel">{{ stats().gamesWon }}</span>
+      }@else{
+        <span class="text-black text-xl font-pixel"> - </span>
+      }
     </li>
     <li class="flex justify-between border-b-2 border-gray-100 pb-2 items-center">
       <span>Passaggi Minimi</span> 
-      <span class="text-black text-xl font-pixel">{{ stats().minClicks === 0 ? '-' : stats().minClicks }}</span>
+      @if(isLoggedIn()){
+        <span class="text-black text-xl font-pixel">{{ stats().minClicks === 0 ? '-' : stats().minClicks }}</span>
+      }@else{
+        <span class="text-black text-xl font-pixel"> - </span>
+      }
     </li>
     <li class="flex justify-between items-center">
       <span>Tempo Migliore</span> 
-      <span class="text-black text-xl font-pixel">{{ stats().bestTime === 0 ? '-:--' : formatTime(stats().bestTime) }}</span>
+      @if(isLoggedIn()){
+        <span class="text-black text-xl font-pixel">{{ stats().bestTime === 0 ? '-:--' : formatTime(stats().bestTime) }}</span>
+      }@else{
+        <span class="text-black text-xl font-pixel"> - </span>
+      }
     </li>
   </ul>
 </div>
