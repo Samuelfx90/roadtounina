@@ -69,13 +69,34 @@ export const getPageData = async (pageTitle) => {
         $('a').each((i, el) => {
             const $el = $(el);
             const title = $el.attr('title');
+            
             if (title && links.includes(title)) {
+                // Link valido: lo trasformiamo per il gioco
                 $el.removeAttr('href');
                 $el.attr('data-wiki-link', title);
                 $el.addClass('wiki-game-link'); 
             } else {
-                $el.replaceWith($el.text());
+                // Link non valido. Contiene un'immagine?
+                if ($el.find('img').length > 0) {
+                    // Sostituiamo il tag <a> con il suo contenuto (l'immagine stessa)
+                    // Così l'immagine resta, ma non è più cliccabile!
+                    $el.replaceWith($el.html());
+                } else {
+                    // Niente immagine, lo riduciamo a semplice testo
+                    $el.replaceWith($el.text());
+                }
             }
+        });
+
+        // Fissiamo i percorsi delle immagini (aggiungiamo https: se usano //)
+        $('img').each((i, el) => {
+            const $img = $(el);
+            let src = $img.attr('src');
+            if (src && src.startsWith('//')) {
+                $img.attr('src', 'https:' + src);
+            }
+            // Rimuoviamo srcset per semplificare il rendering e prevenire caricamenti anomali
+            $img.removeAttr('srcset');
         });
 
         const sanitizedHtml = $('body').html();
