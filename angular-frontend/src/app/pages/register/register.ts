@@ -1,50 +1,92 @@
-import { Component, inject,ChangeDetectorRef } from '@angular/core';
-import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
-import { Router,RouterLink } from '@angular/router';
-import { Auth } from '../../services/auth';
+import { Component, inject, ChangeDetectorRef } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { Auth } from '../../services/auth'; 
 import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
-  templateUrl: './register.html',
-  styleUrl: './register.css',
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  templateUrl: './register.html'
 })
 export class Register {
-  private toastr= inject(ToastrService);
+  registerForm: FormGroup;
+  submitted = false;
+  isLoading = false;
+  errorMessage: string | null = null;
+
+  private fb = inject(FormBuilder);
   private authService = inject(Auth);
   private router = inject(Router);
-  private cdr= inject(ChangeDetectorRef);
-  submitted = false;
-  errorMessage = ''
-  form = new FormGroup({
-    username: new FormControl('', [Validators.required, Validators.minLength(3)]),
-    password: new FormControl('', [Validators.required, Validators.minLength(6)]),
-    confirmPassword: new FormControl('', [Validators.required, Validators.minLength(6)]),
-  });
+  private toastr = inject(ToastrService);
+  private cdr = inject(ChangeDetectorRef);
 
-  onSubmit() {
-    this.submitted = true;
-    this.errorMessage = '';
-    if (this.form.valid) {
-      const {username, password, confirmPassword} = this.form.value;
-      if (password !== confirmPassword) {
-        this.errorMessage = 'Le password non corrispondono.';
-        return;
-      }
-      this.authService.register({username: username!, password: password!}).subscribe({
-        next: () => {
-          this.toastr.success('Registrazione avvenuta con successo!', 'Verrai reindirizzata/o al login ');
-          this.router.navigate(['/login']);
-        },
-        error: (err) => {
-          console.error('Registration error:', err);
-          this.errorMessage = err.error?.message || 'Errore durante la registrazione. Per favore riprova.';
-          this.toastr.error('Campi non validi!', 'Riprova.');
-          this.cdr.detectChanges();
-        }
-      });
+  constructor() {
+    this.registerForm = this.fb.group({
+      username: ['', [Validators.required, Validators.minLength(3)]],
+      password: ['', [Validators.required, Validators.minLength(6)]],
+      confirmPassword: ['', [Validators.required, Validators.minLength(6)]]
+    }, { validators: this.passwordMatchValidator });
+  }
+
+  get f() { return this.registerForm.controls; }
+
+  passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
+    const password = control.get('password')?.value;
+    const confirmPassword = control.get('confirmPassword')?.value;
+    if (password !== confirmPassword) {
+      control.get('confirmPassword')?.setErrors({ passwordMismatch: true });
+      return { passwordMismatch: true };
     }
+    return null;
+  }
+
+  onSubmit(): void {
+    this.submitted = true;
+    this.errorMessage = null;
+
+    // Se il form è invalido, intercettiamo l'errore per mostrarlo centralmente
+    if (this.registerForm.invalid) {
+      if (this.f['username'].errors) {
+        if (this.f['username'].errors['required']) {
+          this.errorMessage = 'USERNAME OBBLIGATORIO';
+        } else if (this.f['username'].errors['minlength']) {
+          this.errorMessage = `USERNAME TROPPO CORTO (MINIMO ${this.f['username'].errors['minlength'].requiredLength} CARATTERI)`;
+        }
+      } else if (this.f['password'].errors) {
+        if (this.f['password'].errors['required']) {
+          this.errorMessage = 'PASSWORD OBBLIGATORIA';
+        } else if (this.f['password'].errors['minlength']) {
+          this.errorMessage = `PASSWORD TROPPO CORTO (MINIMO ${this.f['password'].errors['minlength'].requiredLength} CARATTERI)`;
+        }
+      } else if (this.f['confirmPassword'].errors) {
+        if (this.f['confirmPassword'].errors['required']) {
+          this.errorMessage = 'CONFERMA PASSWORD OBBLIGATORIA';
+        } else if (this.f['confirmPassword'].errors['minlength']) {
+          this.errorMessage = `CONFERMA PASSWORD TROPPO CORTA (MINIMO ${this.f['confirmPassword'].errors['minlength'].requiredLength} CARATTERI)`;
+        } else if (this.f['confirmPassword'].errors['passwordMismatch']) {
+          this.errorMessage = 'LE PASSWORD NON COINCIDONO';
+        }
+      }
+      this.cdr.detectChanges();
+      return;
+    }
+
+    this.isLoading = true;
+    const { username, password } = this.registerForm.value;
+
+    this.authService.register({ username, password }).subscribe({
+      next: () => {
+        this.toastr.success('Registrazione completata!', 'Benvenuto! Ora puoi effettuare il login.');
+        this.router.navigate(['/login']);
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.errorMessage = err.error?.message || 'Errore durante la registrazione. Riprova.';
+        this.cdr.detectChanges();
+      }
+    });
   }
 }

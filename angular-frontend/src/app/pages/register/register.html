@@ -1,68 +1,65 @@
-<div class="min-h-screen flex items-center justify-center bg-gray-100">
-  
-    <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
-      <div class="text-center mb-8">
-        <h1 class="text-3xl font-extrabold text-blue-600">ROADTOUNINA</h1>
-        <p class="text-gray-500 mt-2">Crea un nuovo account</p>
-      </div>
-  
-      @if(errorMessage) {
-        <div class="mb-4 bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded shadow-sm" role="alert">
-          <p class="font-bold">Errore</p>
-          <p>{{ errorMessage }}</p>
-        </div>
-      }
-  
-      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6">
-        
-        <div>
-          <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
-          <input 
-            type="text" id="username" formControlName="username" 
-            class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-            placeholder="Scegli un username"
-          >
-          @if(submitted && form.controls['username'].errors?.['required']) {
-            <p class="text-red-500 text-xs mt-1">L'username è obbligatorio.</p>
-          }
-        </div>
-  
-        <div>
-          <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
-          <input 
-            type="password" id="password" formControlName="password" 
-            class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-            placeholder="••••••••"
-          >
-          @if(submitted && form.controls['password'].errors?.['minlength']) {
-            <p class="text-red-500 text-xs mt-1">La password deve avere almeno 6 caratteri.</p>
-          }
-        </div>
-  
-        <div>
-          <label for="confirmPassword" class="block text-sm font-medium text-gray-700">Conferma Password</label>
-          <input 
-            type="password" id="confirmPassword" formControlName="confirmPassword" 
-            class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-            placeholder="••••••••"
-          >
-          @if(submitted && form.controls['confirmPassword'].errors?.['minlength']){
-            <p class="text-red-500 text-xs mt-1">La password deve avere almeno 6 caratteri.</p>
-          }
-        </div>
-  
-        <button type="submit" class="w-full bg-green-600 text-white font-bold py-2 px-4 rounded-md hover:bg-green-700 transition duration-300">
-          Registrati
-        </button>
-  
-      </form>
-  
-      <div class="mt-6 text-center">
-        <p class="text-sm text-gray-600">
-          Hai già un account? 
-          <a routerLink="/login" class="font-medium text-blue-600 hover:text-blue-500">Accedi qui</a>
-        </p>
-      </div>
-  
+<div class="min-h-screen flex items-center justify-center p-4 font-pixel select-none">
+  <div class="w-full max-w-md bg-purple-900 border-4 border-white p-6 shadow-[8px_8px_0_0_rgba(0,0,0,1)]">
+    
+    <div class="text-center mb-8">
+      <h2 class="text-4xl text-cyan-400 drop-shadow-[3px_3px_0_rgba(255,0,255,1)] mb-2 uppercase">Register</h2>
+      <p class="text-white text-xs tracking-widest">> CREATE NEW SAVE FILE</p>
     </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-4">
+      
+      <div>
+        <label for="username" class="block text-green-400 text-sm mb-1 uppercase">Username_</label>
+        <input 
+          id="username" 
+          type="text" 
+          formControlName="username"
+          class="w-full bg-black border-2 border-white text-white px-3 py-2 focus:outline-none focus:border-cyan-400 focus:bg-gray-800 transition-colors"
+          [ngClass]="{'border-red-500': submitted && f['username'].errors}"
+        >
+      </div>
+
+      <div>
+        <label for="password" class="block text-green-400 text-sm mb-1 uppercase">Password_</label>
+        <input 
+          id="password" 
+          type="password" 
+          formControlName="password"
+          class="w-full bg-black border-2 border-white text-white px-3 py-2 focus:outline-none focus:border-cyan-400 focus:bg-gray-800 transition-colors"
+          [ngClass]="{'border-red-500': submitted && f['password'].errors}"
+        >
+      </div>
+
+      <div>
+        <label for="confirmPassword" class="block text-green-400 text-sm mb-1 uppercase">Confirm Pw_</label>
+        <input 
+          id="confirmPassword" 
+          type="password" 
+          formControlName="confirmPassword"
+          class="w-full bg-black border-2 border-white text-white px-3 py-2 focus:outline-none focus:border-cyan-400 focus:bg-gray-800 transition-colors"
+          [ngClass]="{'border-red-500': submitted && (f['confirmPassword'].errors || registerForm.hasError('passwordMismatch'))}"
+        >
+      </div>
+
+      <div *ngIf="errorMessage" class="text-red-500 text-xs bg-black border-2 border-red-500 p-2 text-center uppercase animate-pulse mt-2">
+        [ ERRORE: {{ errorMessage }} ]
+      </div>
+
+      <button 
+        type="submit" 
+        [disabled]="isLoading"
+        class="w-full bg-cyan-600 text-white text-xl border-4 border-white py-4 mt-6 hover:bg-cyan-500 active:bg-cyan-700 active:translate-y-1 shadow-[4px_4px_0_0_rgba(0,0,0,1)] active:shadow-none transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed uppercase">
+        {{ isLoading ? 'SAVING...' : 'CONFIRM' }}
+      </button>
+
+    </form>
+
+    <div class="mt-6 text-center border-t-2 border-dashed border-gray-400 pt-4">
+      <p class="text-white text-xs">
+        ALREADY HAVE A SAVE? 
+        <a routerLink="/login" class="text-cyan-400 hover:text-white hover:bg-cyan-600 px-1 transition-colors cursor-pointer">LOAD GAME</a>
+      </p>
+    </div>
+
   </div>
+</div>
