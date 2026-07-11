@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject,ChangeDetectorRef } from '@angular/core';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { Router,RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth';
@@ -14,7 +14,8 @@ import { ToastrService } from 'ngx-toastr';
 export class Register {
   private toastr= inject(ToastrService);
   private authService = inject(Auth);
-  private router = inject(Router)
+  private router = inject(Router);
+  private cdr= inject(ChangeDetectorRef);
   submitted = false;
   errorMessage = ''
   form = new FormGroup({
@@ -41,6 +42,7 @@ export class Register {
           console.error('Registration error:', err);
           this.errorMessage = err.error?.message || 'Errore durante la registrazione. Per favore riprova.';
           this.toastr.error('Campi non validi!', 'Riprova.');
+          this.cdr.detectChanges();
         }
       });
     }

@@ -1,4 +1,4 @@
-import { Component,inject } from '@angular/core';
+import { Component,inject,ChangeDetectorRef} from '@angular/core';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth';
@@ -15,6 +15,7 @@ export class Login {
   private toastr= inject(ToastrService);
   private authService = inject(Auth);
   private router = inject(Router);
+  private cdr= inject(ChangeDetectorRef);
   submitted = false;
   errorMessage = '';
   form = new FormGroup({
@@ -32,13 +33,14 @@ export class Login {
       };
       this.authService.login(credentials).subscribe({
         next: (response) => {
+          this.toastr.success('Login avvenuto con successo!', `Ciao ${response.username}!`);
           this.router.navigate(['/dashboard']);
-          this.toastr.success('Login avvenuto con successo!', 'Salve ' + response.username + '!');
         },
         error: (err) => {
           console.error('Errore durante il login:', err);
           this.errorMessage = err.error?.message || 'Si è verificato un errore durante il login.';
-          this.toastr.error('Credenziali errate!', 'Ricontrolla e riprova.')
+          this.toastr.error('Credenziali errate!', 'Ricontrolla e riprova.');
+          this.cdr.detectChanges();
         }
       });
     } 

@@ -9,7 +9,7 @@ import { provideToastr } from 'ngx-toastr';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideAnimations(),
-    provideToastr({timeOut: 3000, positionClass:'toast-bottom-class',preventDuplicates:true}),
+    provideToastr({timeOut: 3000, positionClass:'toast-top-right',preventDuplicates:true}),
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(withInterceptors([authInterceptor])),
     provideRouter(routes)

@@ -4,6 +4,8 @@ import { Navbar } from "./components/navbar/navbar";
 import { Footer } from "./components/footer/footer";
 import { DialogComponent } from "./components/dialog/dialog";
 
+
+
 @Component({
   selector: 'app-root',
   standalone: true,

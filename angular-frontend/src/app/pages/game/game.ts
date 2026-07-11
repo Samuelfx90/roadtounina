@@ -131,6 +131,27 @@ export class Game implements OnInit, OnDestroy {
       });
   }
 
+  // Aggiungi questo metodo all'interno della classe Game
+
+  abbandonaPartita() {
+    if (!this.currentGameId) return;
+    console.log(this.currentGameId);
+    const conferma = confirm("Sei sicuro di voler abbandonare la partita? Il percorso verrà interrotto definitivamente.");
+    if (!conferma) return;
+    this.restService.abandonGame(this.currentGameId).subscribe({
+      next: () => {
+        this.stopTimer();
+        this.dialog.showAlert('Partita Abbandonata', 'Hai deciso di arrenderti. Ritorno alla dashboard...');
+        this.router.navigate(['/dashboard']);
+      },
+      error: (err) => {
+        console.log(err);
+        this.dialog.showAlert('Errore!', err.error?.message || "Errore durante l'abbandono della partita.");
+        console.error("Errore abbandono:", err);
+      }
+    });
+  }
+
   startTimer() {
     this.stopTimer();
     this.timerSub = interval(1000).subscribe(() => {

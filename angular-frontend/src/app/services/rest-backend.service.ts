@@ -30,4 +30,7 @@ export class RestBackendService {
     getHistory(): Observable<any[]> {
     return this.http.get<any[]>(`${this.baseUrl}/games/history`);
     }
+    abandonGame(gameId: number) {
+    return this.http.put(`${this.baseUrl}/games/${gameId}/abandonGame`, {}); 
+    }
 }
