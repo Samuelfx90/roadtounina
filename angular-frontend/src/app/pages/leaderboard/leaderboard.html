@@ -24,28 +24,28 @@
           <span class="w-32 text-right">CLICK</span>
         </div>
 
-        @for (player of players(); track player.player; let i = $index) {
-          <div 
-            class="flex items-center justify-between border-4 border-black p-4 font-bold transition-transform hover:-translate-y-1 bg-white text-black"
-            [class.bg-unina-gold]="getGlobalRank(i) === 1"
-            [class.bg-gray-300]="getGlobalRank(i) === 2"
-            [class.bg-orange-400]="getGlobalRank(i) === 3"
-            [class.text-white]="getGlobalRank(i) <= 3 === false">
-            
-            <div class="w-12 md:w-16 font-pixel text-xl text-center">
-              #{{ getGlobalRank(i) }}
-            </div>
-            
-            <div class="flex-1 text-lg">
-              {{ player.player }}
-            </div>
-            
-            <div class="w-32 text-right font-pixel text-xl flex flex-col">
-              <span>{{ player.bestScore }}</span>
-              <span class="text-xs font-sans font-normal opacity-70 leading-none mt-1 text-black">{{ player.totalWins }} vittorie</span>
-            </div>
+      @for (player of players(); track player.player; let i = $index) {
+        <div 
+          class="flex items-center justify-between border-4 border-black p-4 font-bold transition-transform hover:-translate-y-1 text-black"
+          [class.bg-unina-gold]="getGlobalRank(i) === 1"
+          [class.bg-[#C0C0C0]]="getGlobalRank(i) === 2"
+          [class.bg-[#CD7F32]]="getGlobalRank(i) === 3"
+          [class.bg-white]="getGlobalRank(i) > 3">
+          
+          <div class="w-12 md:w-16 font-pixel text-xl text-center">
+            #{{ getGlobalRank(i) }}
           </div>
-        }
+          
+          <div class="flex-1 text-lg">
+            {{ player.player }}
+          </div>
+          
+          <div class="w-32 text-right font-pixel text-xl flex flex-col">
+            <span>{{ player.bestScore }}</span>
+            <span class="text-xs font-sans font-normal opacity-70 leading-none mt-1 text-black">{{ player.totalWins }} vittorie</span>
+          </div>
+        </div>
+      }
       </div>
 
       <div class="flex justify-between items-center mt-6 text-white font-bold font-pixel text-sm">

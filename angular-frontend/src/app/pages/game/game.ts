@@ -25,6 +25,7 @@ export class Game implements OnInit, OnDestroy {
   clicks = signal<number>(0);
   targetPage = signal<string>('Caricamento...');
   formattedTime = signal<string>('00:00');
+  currentPageTitle= signal<string>('Caricamento...');
 
   ngOnInit() { this.inizializzaPartita(); }
   ngOnDestroy() { this.stopTimer(); }
@@ -64,8 +65,8 @@ export class Game implements OnInit, OnDestroy {
         this.gameStartTime= new Date(response.startTime || Date.now());
         this.elapsedSeconds = 0;
         this.targetPage.set(response.targetPage || 'Obiettivo sconosciuto'); 
+        this.currentPageTitle.set(response.startPage || 'Pagina Iniziale');
         this.safeWikiHtml.set(this.sanitizer.bypassSecurityTrustHtml(response.html || '<p>Errore: HTML non disponibile</p>'));
-        
         this.startTimer();
       },
       error: (err) => {
@@ -80,6 +81,7 @@ export class Game implements OnInit, OnDestroy {
     this.clicks.set(game.clicks);
     this.gameStartTime = new Date(game.startTime || Date.now());
     this.targetPage.set(game.targetPage || 'Obiettivo sconosciuto');
+    this.currentPageTitle.set(game.currentPage || game.startPage || 'Pagina in corso');
   
     if (game.html) {
       this.safeWikiHtml.set(this.sanitizer.bypassSecurityTrustHtml(game.html));
@@ -118,6 +120,7 @@ export class Game implements OnInit, OnDestroy {
                   this.router.navigate(['/dashboard']);
               } else {
                   this.clicks.set(response.clicks);
+                  this.currentPageTitle.set(response.currentPage || targetTitle);
                   this.loadPageData(response.html || '<p>Errore: HTML non disponibile</p>');
                   window.scrollTo(0, 0); 
               }

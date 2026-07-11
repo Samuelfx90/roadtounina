@@ -3,4 +3,33 @@
 ::ng-deep .wiki-content .navbox { display: none; } 
 ::ng-deep .wiki-content a.external { pointer-events: none; color: gray; text-decoration: none; } 
 ::ng-deep .wiki-content .infobox { border: 2px solid black; background-color: #f9f9f9; padding: 1rem; margin-bottom: 1rem; }
-::ng-deep .wiki-content a { color: #E3002B; text-decoration: underline; font-weight: 600; cursor: pointer; }
+::ng-deep .wiki-content a { color: #2563eb; text-decoration: underline; font-weight: 600; cursor: pointer; }
+::ng-deep .wiki-content a:hover { color: #1d4ed8; }
+::ng-deep .wiki-content h2 {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid #e5e7eb; 
+    padding-bottom: 0.25rem;
+    color: #111827;
+}
+::ng-deep .wiki-content h3 {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+    color: #1f2937;
+}
+::ng-deep .wiki-content h4,
+::ng-deep .wiki-content h5,
+::ng-deep .wiki-content h6 {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+    color: #374151;
+}
