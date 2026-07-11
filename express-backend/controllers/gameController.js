@@ -97,29 +97,33 @@ export const makeMove = async (req, res, next) => {
 
 export const getHistory = async (req, res, next) => {
     try {
-        const history = await Game.findAll({
-            where: { status:{[Op.or]: ['WON','FORFEIT']}},
+        const page = parseInt(req.query.page) || 1;
+        const limit = 50;
+        const offset = (page - 1) * limit;
+
+        // Eseguiamo il findAndCountAll ordinando UNICAMENTE per endTime sulla tabella principale
+        // Questo evita i bug di subquery di Sequelize e garantisce che le partite recenti siano sempre in cima
+        const { count, rows: history } = await Game.findAndCountAll({
+            where: { status: { [Op.or]: ['WON', 'FORFEIT'] } },
             include: [
-                {
-                    model: User,
-                    as: 'user',
-                    attributes: ['username']
-                },
-                {
-                    model: Move,
-                    as: 'moves',
-                    attributes: ['pageName', 'stepOrder'] 
-                }
+                { model: User, as: 'user', attributes: ['username'] },
+                { model: Move, as: 'moves', attributes: ['pageName', 'stepOrder'] }
             ],
             order: [
-                ['endTime', 'DESC'],
-                [{ model: Move, as: 'moves' }, 'stepOrder', 'ASC']
+                ['endTime', 'DESC']
             ],
-            limit: 20
+            limit: limit,
+            offset: offset,
+            distinct: true // Evita duplicati nel conteggio dovuti all'include 1-a-N
         });
+
         const formattedHistory = history.map(game => {
             const totalTime = game.endTime && game.startTime 
-            ? (game.endTime - game.startTime) / 1000 : 0;
+                ? (game.endTime - game.startTime) / 1000 : 0;
+            
+            // Ordiniamo le mosse in memoria per evitare conflitti SQL con limit/offset
+            const sortedMoves = game.moves ? [...game.moves].sort((a, b) => a.stepOrder - b.stepOrder) : [];
+
             return {
                 id: game.id,
                 player: game.user ? game.user.username : 'Utente Sconosciuto',
@@ -127,11 +131,17 @@ export const getHistory = async (req, res, next) => {
                 targetPage: game.targetPage,
                 clicks: game.clicks,
                 totalTime: totalTime,
-                path: game.moves ? game.moves.map(move => move.pageName) : [],
+                path: sortedMoves.map(move => move.pageName),
                 status: game.status
             };
         });
-        res.status(200).json(formattedHistory);
+
+        res.status(200).json({
+            data: formattedHistory,
+            currentPage: page,
+            totalPages: Math.ceil(count / limit),
+            totalItems: count
+        });
     } catch (error) {
         console.error('Errore durante il recupero della cronologia:', error);
         next({ status: 500, message: 'Errore del server durante il recupero della cronologia' });
@@ -140,33 +150,56 @@ export const getHistory = async (req, res, next) => {
 
 export const getLeaderboard = async (req, res, next) => {
     try {
-        const leaderboard = await Game.findAll({
+        // Controlliamo se la richiesta richiede esplicitamente la paginazione
+        const isPaginated = req.query.page !== undefined;
+        const page = isPaginated ? parseInt(req.query.page) : 1;
+        const limit = isPaginated ? 50 : 10; // 10 elementi di default per il widget, 50 per la pagina intera
+        const offset = isPaginated ? (page - 1) * limit : 0;
+
+        const queryOptions = {
             where: { status: 'WON' },
             attributes: [
                 'userId',
                 [Sequelize.fn('MIN', Sequelize.col('clicks')), 'bestScore'],
                 [Sequelize.fn('COUNT', Sequelize.col('Game.id')), 'totalWins']
             ],
-            include: [
-                {
-                    model: User,
-                    as: 'user',
-                    attributes: ['username']
-                }
-            ],
+            include: [{ model: User, as: 'user', attributes: ['username'] }],
             group: ['userId', 'user.id', 'user.username'],
             order: [
                 [Sequelize.literal('bestScore'), 'ASC'],
                 [Sequelize.literal('totalWins'), 'DESC']
             ],
-            limit: 10
-        });
-        const formattedLeaderboard = leaderboard.map(entry => ({
-            player: entry.user ? entry.user.username : 'Utente Sconosciuto',
-            bestScore: entry.getDataValue('bestScore'),
-            totalWins: entry.getDataValue('totalWins')
-        }));
-        res.status(200).json(formattedLeaderboard);
+            limit: limit,
+            offset: offset
+        };
+
+        if (!isPaginated) {
+            // Comportamento originale (per il Widget della Dashboard): ritorna direttamente l'array piatto
+            const leaderboard = await Game.findAll(queryOptions);
+            const formattedLeaderboard = leaderboard.map(entry => ({
+                player: entry.user ? entry.user.username : 'Utente Sconosciuto',
+                bestScore: entry.getDataValue('bestScore'),
+                totalWins: entry.getDataValue('totalWins')
+            }));
+            return res.status(200).json(formattedLeaderboard);
+        } else {
+            // Comportamento paginato (per la pagina Hall of Fame completa)
+            const { count, rows: leaderboard } = await Game.findAndCountAll(queryOptions);
+            const totalItems = Array.isArray(count) ? count.length : count;
+
+            const formattedLeaderboard = leaderboard.map(entry => ({
+                player: entry.user ? entry.user.username : 'Utente Sconosciuto',
+                bestScore: entry.getDataValue('bestScore'),
+                totalWins: entry.getDataValue('totalWins')
+            }));
+
+            return res.status(200).json({
+                data: formattedLeaderboard,
+                currentPage: page,
+                totalPages: Math.ceil(totalItems / limit),
+                totalItems: totalItems
+            });
+        }
     } catch (error) {
         console.error('Errore durante il recupero della classifica:', error);
         next({ status: 500, message: 'Errore del server durante il recupero della classifica' });
