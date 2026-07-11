@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { Router,RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-register',
@@ -11,6 +12,7 @@ import { Auth } from '../../services/auth';
   styleUrl: './register.css',
 })
 export class Register {
+  private toastr= inject(ToastrService);
   private authService = inject(Auth);
   private router = inject(Router)
   submitted = false;
@@ -32,12 +34,13 @@ export class Register {
       }
       this.authService.register({username: username!, password: password!}).subscribe({
         next: () => {
-          alert('Registrazione avvenuta con successo!');
+          this.toastr.success('Registrazione avvenuta con successo!', 'Verrai reindirizzata/o al login ');
           this.router.navigate(['/login']);
         },
         error: (err) => {
           console.error('Registration error:', err);
           this.errorMessage = err.error?.message || 'Errore durante la registrazione. Per favore riprova.';
+          this.toastr.error('Campi non validi!', 'Riprova.');
         }
       });
     }
