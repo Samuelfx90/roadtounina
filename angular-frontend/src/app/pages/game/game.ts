@@ -3,6 +3,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router'; 
 import { RestBackendService } from '../../services/rest-backend.service'; 
 import { Subscription, interval } from 'rxjs';
+import { DialogService } from '../../services/dialog.service';
 
 @Component({
   selector: 'app-game',
@@ -14,6 +15,7 @@ export class Game implements OnInit, OnDestroy {
   sanitizer = inject(DomSanitizer);
   restService = inject(RestBackendService);
   router = inject(Router);
+  private dialog = inject(DialogService);
   currentGameId: number | null = null; 
   private timerSub?: Subscription;
   elapsedSeconds: number = 0;
@@ -114,7 +116,7 @@ export class Game implements OnInit, OnDestroy {
           next: (response) => {
               if (response.status === 'WON') {
                   this.stopTimer();
-                  alert(`Vittoria! Tempo: ${this.formattedTime()}, Passaggi: ${response.clicks}`);
+                  this.dialog.showAlert(`Vittoria!`,`Tempo: ${this.formattedTime()}  Passaggi: ${response.clicks}`);
                   this.router.navigate(['/dashboard']);
               } else {
                   this.clicks.set(response.clicks);
@@ -123,7 +125,7 @@ export class Game implements OnInit, OnDestroy {
               }
           },
           error: (err) => {
-              alert(err.error?.message || "Errore durante la mossa!");
+              this.dialog.showAlert('Errore!', err.error?.message || "Errore durante la mossa!");
               console.error("Errore mossa:", err);
           }
       });
