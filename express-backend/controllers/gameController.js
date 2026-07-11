@@ -265,10 +265,12 @@ export const getMyStats = async (req, res, next) => {
 
 export const abandonGame = async (req, res, next) => {
     try {
+        console.log("qui");
         const gameId = req.params.gameId;
         const userId = req.user.id;
         const game = await Game.findOne({ where: { id: gameId, userId: userId } });
         if (!game) {
+            console.log('in if');
             return res.status(404).json({ message: "Partita non trovata o non autorizzata" });
         }
         if (game.status === 'IN_PROGRESS') {
