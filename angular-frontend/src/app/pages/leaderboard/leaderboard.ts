@@ -9,18 +9,26 @@ import { RestBackendService } from '../../services/rest-backend.service';
 })
 export class Leaderboard implements OnInit {
   private restService = inject(RestBackendService);
+  
   players = signal<any[]>([]);
   isLoading = signal<boolean>(true);
+  
+  currentPage = signal<number>(1);
+  totalPages = signal<number>(1);
 
   ngOnInit() {
-    this.caricaClassifica();
+    this.caricaClassifica(1);
   }
 
-  caricaClassifica() {
+  caricaClassifica(page: number) {
+    if (page < 1 || (this.totalPages() > 0 && page > this.totalPages())) return;
+    
     this.isLoading.set(true);
-    this.restService.getLeaderboard().subscribe({
-      next: (data) => {
-        this.players.set(data);
+    this.restService.getLeaderboard(page).subscribe({
+      next: (res) => {
+        this.players.set(res.data);
+        this.currentPage.set(res.currentPage);
+        this.totalPages.set(res.totalPages);
         this.isLoading.set(false);
       },
       error: (err) => {
@@ -28,5 +36,10 @@ export class Leaderboard implements OnInit {
         this.isLoading.set(false);
       }
     });
+  }
+
+  // Funzione helper per calcolare la posizione in base alla pagina
+  getGlobalRank(index: number): number {
+    return (this.currentPage() - 1) * 50 + index + 1;
   }
 }

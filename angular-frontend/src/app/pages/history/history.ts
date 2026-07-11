@@ -11,11 +11,27 @@ export class History implements OnInit {
   
   games = signal<any[]>([]);
   isLoading = signal<boolean>(true);
+  
+  // Stati Paginazione
+  currentPage = signal<number>(1);
+  totalPages = signal<number>(1);
+
+  // Stato Modale Dettagli Partita
+  selectedGame = signal<any>(null);
 
   ngOnInit() {
-    this.restService.getHistory().subscribe({
-      next: (data) => {
-        this.games.set(data);
+    this.loadPage(1);
+  }
+
+  loadPage(page: number) {
+    if (page < 1 || (this.totalPages() > 0 && page > this.totalPages())) return;
+    
+    this.isLoading.set(true);
+    this.restService.getHistory(page).subscribe({
+      next: (res) => {
+        this.games.set(res.data);
+        this.currentPage.set(res.currentPage);
+        this.totalPages.set(res.totalPages);
         this.isLoading.set(false);
       },
       error: (err) => {
@@ -23,6 +39,14 @@ export class History implements OnInit {
         this.isLoading.set(false);
       }
     });
+  }
+
+  openDetails(game: any) {
+    this.selectedGame.set(game);
+  }
+
+  closeDetails() {
+    this.selectedGame.set(null);
   }
 
   formatTime(seconds: number): string {

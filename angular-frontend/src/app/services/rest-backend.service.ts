@@ -21,14 +21,17 @@ export class RestBackendService {
     getWikiPageHtml(pageName: string): Observable<{ html: string }> {
         return this.http.get<{ html: string }>(`${this.baseUrl}/wiki/${encodeURIComponent(pageName)}`);
     }
-    getLeaderboard(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.baseUrl}/games/leaderboard`);
+    getLeaderboard(page?: number): Observable<any> {
+    if (page !== undefined) {
+        return this.http.get<any>(`${this.baseUrl}/games/leaderboard?page=${page}`);
+    }
+    return this.http.get<any>(`${this.baseUrl}/games/leaderboard`);
     }
     getMyStats(): Observable<any> {
         return this.http.get<any>(`${this.baseUrl}/games/mystats`);
     }
-    getHistory(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.baseUrl}/games/history`);
+    getHistory(page: number = 1): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/games/history?page=${page}`);
     }
     abandonGame(gameId: number) {
     return this.http.put(`${this.baseUrl}/games/${gameId}/abandonGame`, {}); 
