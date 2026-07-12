@@ -134,9 +134,6 @@ export class Game implements OnInit, OnDestroy {
 
   abbandonaPartita() {
     if (!this.currentGameId) return;
-    console.log(this.currentGameId);
-    const conferma = confirm("Sei sicuro di voler abbandonare la partita? Il percorso verrà interrotto definitivamente.");
-    if (!conferma) return;
     this.restService.abandonGame(this.currentGameId).subscribe({
       next: () => {
         this.stopTimer();
