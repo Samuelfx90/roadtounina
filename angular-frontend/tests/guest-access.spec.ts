@@ -39,4 +39,23 @@ test.describe('Flusso Guest e Sicurezza', () => {
     await expect(page.getByText('Da: Informatica')).toBeVisible();
     await expect(page.getByText('🏆 Vittoria')).toBeVisible();
   });
+
+  test('Test 3: Utente ospite visualizza la classifica', async ({ page }) => {
+    
+    await page.route('**/games/leaderboard*', async route => {
+      const mockLeaderboard = {
+        data: [
+          { player: 'SuperMario', score: 12, wonGames: 5 },
+          { player: 'Luigi', score: 25, wonGames: 3 }
+        ],
+        currentPage: 1,
+        totalPages: 1
+      };
+      await route.fulfill({ json: mockLeaderboard, status: 200 });
+    });
+    await page.goto(`${BASE_URL}/leaderboard`);
+    await expect(page.getByText('SuperMario')).toBeVisible();
+    await expect(page.getByText('Luigi')).toBeVisible();
+  });
+  
 });
