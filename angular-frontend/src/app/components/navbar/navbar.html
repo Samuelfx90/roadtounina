@@ -1,11 +1,8 @@
 <nav class="font-mono bg-white border-b-4 border-black shadow-[0_4px_0_0_rgba(0,0,0,1)] relative z-50 select-none">
-  <!-- Container generale con padding laterale -->
   <div class="px-4 py-3">
     
-    <!-- Struttura Flex: Sinistra (flex-1), Centro (flex-none), Destra (flex-1) -->
     <div class="flex items-center justify-between w-full">
       
-      <!-- 1. SINISTRA: LOGO -->
       <div class="flex-1 flex justify-start items-center">
         <div routerLink="/" class="flex items-center gap-3 cursor-pointer" (click)="closeMenu()">
           <img src="favicon.png" alt="Logo ROADTOUNINA" 
@@ -29,21 +26,17 @@
         </a>
       </div>
 
-      <!-- 3. DESTRA: AUTH (Desktop) & HAMBURGER (Mobile) -->
       <div class="flex-1 flex justify-end items-center">
         
-        <!-- Auth Area (Nascosta su schermi piccoli) -->
         <div class="hidden md:flex items-center gap-4">
           @if (isLoggedIn()) {
             <span class="font-semibold text-sm">
               Ciao, <span class="text-unina-red">{{ user() }}</span>
             </span>
-            <!-- Bottone logout originale -->
             <button (click)="onLogout()" class="bg-black text-white font-pixel text-xs px-4 py-2 border-2 border-transparent hover:bg-white hover:text-black hover:border-black transition-all cursor-pointer">
               LOGOUT
             </button>
           } @else {
-            <!-- Scritta LOGIN | REGISTER originale -->
             <div class="flex items-center gap-2">
               <a routerLink="/login" class="font-semibold text-sm hover:text-unina-red transition-colors cursor-pointer">LOGIN</a>
               <span class="font-bold text-gray-300">|</span>
@@ -52,16 +45,12 @@
           }
         </div>
 
-        <!-- Bottone Hamburger (Visibile solo su schermi piccoli) -->
-        <!-- Resettato a un'icona svg pulita, senza bordi spessi o colori strani -->
         <button (click)="toggleMenu()" class="md:hidden text-black hover:text-gray-600 focus:outline-none p-1 ml-4 transition-colors">
           @if (!isMenuOpen) {
-            <!-- Icona a 3 linee -->
             <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           } @else {
-            <!-- Icona X per chiudere -->
             <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -72,12 +61,9 @@
     </div>
   </div>
 
-  <!-- MENU A TENDINA MOBILE -->
-  <!-- Deve essere in absolute per cascare sopra al contenuto senza spostarlo -->
   @if (isMenuOpen) {
     <div class="md:hidden absolute top-[100%] left-0 w-full bg-white border-b-4 border-black shadow-[0_6px_0_0_rgba(0,0,0,1)] p-4 flex flex-col gap-4 z-40">
       
-      <!-- Bottoni Centrali (su mobile diventano block) -->
       <a routerLink="/game" (click)="closeMenu()" class="bg-orange-500 border-4 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)] text-white font-pixel text-xs px-4 py-3 text-center active:translate-y-1 active:shadow-none transition-all cursor-pointer">
         LA SFIDA
       </a>
@@ -90,7 +76,6 @@
       
       <div class="border-t-2 border-gray-200 my-2"></div>
       
-      <!-- Area Auth su Mobile (stessa estetica testuale di prima) -->
       @if (isLoggedIn()) {
         <div class="text-center font-semibold text-sm mb-2">
           Ciao, <span class="text-unina-red">{{ user() }}</span>

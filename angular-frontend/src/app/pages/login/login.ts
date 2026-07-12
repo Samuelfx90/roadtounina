@@ -35,9 +35,7 @@ export class Login {
     this.submitted = true;
     this.errorMessage = null;
 
-    if (this.loginForm.invalid) {
-      return;
-    }
+    if (this.loginForm.invalid) return;
 
     this.isLoading = true;
     const { username, password } = this.loginForm.value;

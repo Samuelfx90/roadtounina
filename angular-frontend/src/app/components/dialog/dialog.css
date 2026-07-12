@@ -1,5 +1,5 @@
 .animate-pop {
-      animation: pop 0.2s ease-out forwards;
+      animation: pop 0.2s ease-out forwards;/*senza forwards torna invisibile*/
     }
     @keyframes pop {
       0% { transform: scale(0.9); opacity: 0; }

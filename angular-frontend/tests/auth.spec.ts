@@ -4,8 +4,6 @@ const BASE_URL = 'http://localhost:4200';
 
 test.describe('Classifica e Flusso di Autenticazione', () => {
 
-  
-
   test('Test 4: Mostra errore a schermo con credenziali errate', async ({ page }) => {
     
     await page.route('**/login', async (route, request) => {

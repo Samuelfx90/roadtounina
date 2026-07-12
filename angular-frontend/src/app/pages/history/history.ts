@@ -11,12 +11,8 @@ export class History implements OnInit {
   
   games = signal<any[]>([]);
   isLoading = signal<boolean>(true);
-  
-  // Stati Paginazione
   currentPage = signal<number>(1);
   totalPages = signal<number>(1);
-
-  // Stato Modale Dettagli Partita
   selectedGame = signal<any>(null);
 
   ngOnInit() {

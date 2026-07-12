@@ -116,7 +116,7 @@ export class Game implements OnInit, OnDestroy {
           next: (response) => {
               if (response.status === 'WON') {
                   this.stopTimer();
-                  this.dialog.showAlert(`Vittoria!`,`Tempo: ${this.formattedTime()}  Passaggi: ${response.clicks}`);
+                  this.dialog.showAlert(`Vittoria!`,`Tempo: ${this.formattedTime()}  Passaggi: ${response.clicks}`,'success');
                   this.router.navigate(['/dashboard']);
               } else {
                   this.clicks.set(response.clicks);
@@ -126,7 +126,7 @@ export class Game implements OnInit, OnDestroy {
               }
           },
           error: (err) => {
-              this.dialog.showAlert('Errore!', err.error?.message || "Errore durante la mossa!");
+              this.dialog.showAlert('Errore!', err.error?.message || "Errore durante la mossa!",'error');
               console.error("Errore mossa:", err);
           }
       });
@@ -142,7 +142,7 @@ export class Game implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.log(err);
-        this.dialog.showAlert('Errore!', err.error?.message || "Errore durante l'abbandono della partita.");
+        this.dialog.showAlert('Errore!', err.error?.message || "Errore durante l'abbandono della partita.",'error');
         console.error("Errore abbandono:", err);
       }
     });

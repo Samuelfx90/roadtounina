@@ -12,6 +12,7 @@ export interface DialogState {
 @Injectable({
   providedIn: 'root'
 })
+
 export class DialogService {
   private state = signal<DialogState>({
     isOpen: false,

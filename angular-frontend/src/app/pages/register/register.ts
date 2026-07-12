@@ -47,7 +47,6 @@ export class Register {
     this.submitted = true;
     this.errorMessage = null;
 
-    // Se il form è invalido, intercettiamo l'errore per mostrarlo centralmente
     if (this.registerForm.invalid) {
       if (this.f['username'].errors) {
         if (this.f['username'].errors['required']) {
