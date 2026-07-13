@@ -3,11 +3,11 @@ import { test, expect } from '@playwright/test';
 const BASE_URL = 'http://localhost:4200';
 const API_URL = 'http://localhost:3000';
 
-test.describe('Flusso di Gioco e MediaWiki (Backend Reale)', () => {
+test.describe('Flusso di Gioco e MediaWiki', () => {
   let activeUser = '';
 
   test.beforeEach(async ({ page, request }) => {
-    activeUser = `Player_${Date.now()}`;
+    activeUser = `Player_Gameplay_${Date.now()}`;
     const password = 'Password123';
     await request.post(`${API_URL}/api/auth/register`, { data: { username: activeUser, password } });
 

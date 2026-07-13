@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 const BASE_URL = 'http://localhost:4200';
 const API_URL = 'http://localhost:3000'; 
 
-test.describe('Classifica e Flusso di Autenticazione', () => {
+test.describe('Flusso di Autenticazione', () => {
   let createdUsername: string | null = null;
 
   test.afterEach(async ({ request }) => {
@@ -26,7 +26,7 @@ test.describe('Classifica e Flusso di Autenticazione', () => {
   });
 
   test('Test 5: Login con credenziali corrette reindirizza alla Dashboard', async ({ page, request }) => {
-    const uniqueUsername = `Player_${Date.now()}`;
+    const uniqueUsername = `Player_Auth_${Date.now()}`;
     const password = 'PasswordSuperSegreta123';
     
     createdUsername = uniqueUsername;
