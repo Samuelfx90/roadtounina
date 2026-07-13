@@ -46,7 +46,7 @@ export class Register {
   onSubmit(): void {
     this.submitted = true;
     this.errorMessage = null;
-
+    
     if (this.registerForm.invalid) {
       if (this.f['username'].errors) {
         if (this.f['username'].errors['required']) {

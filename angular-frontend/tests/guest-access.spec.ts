@@ -1,18 +1,12 @@
 import { test, expect } from '@playwright/test';
-
-const BASE_URL = 'http://localhost:4200';
-const API_URL = 'http://localhost:3000';
+import { BASE_URL, API_URL, deleteTestUser, registerUser } from './test-utils';
 
 test.describe('Flusso Guest e Sicurezza (Backend Reale)', () => {
   let testUser = '';
 
   test.afterEach(async ({ request }) => {
     if (testUser) {
-      try {
-        await request.delete(`${API_URL}/api/auth/users/${testUser}`);
-      } catch (error) {
-        console.warn(`[Teardown] Impossibile eliminare l'utente ${testUser}`);
-      }
+      await deleteTestUser(request, testUser);
       testUser = '';
     }
   });
@@ -24,35 +18,36 @@ test.describe('Flusso Guest e Sicurezza (Backend Reale)', () => {
     await expect(page.getByRole('button', { name: /PRESS START/i })).toBeVisible();
   });
 
-  test('Test 2: Utente ospite visualizza correttamente una partita abbandonata nello storico', async ({ page, request }) => {
-    testUser = `GuestTester_${Date.now()}`;
+  test('Test 2: Utente ospite visualizza correttamente una partita abbandonata nello storico', async ({ page, request }, testInfo) => {
+    testUser = `GuestTester_${testInfo.workerIndex}_${crypto.randomUUID().substring(0, 8)}_${Date.now()}`;
     const password = 'PasswordSegreta123';
 
-    await request.post(`${API_URL}/api/auth/register`, {
-      data: { username: testUser, password: password }
-    });
+    await registerUser(request, testUser, password);
 
     const loginRes = await request.post(`${API_URL}/api/auth/login`, {
-      data: { username: testUser, password: password }
+      data: { username: testUser, password: password },
     });
+    expect(loginRes.ok(), `Login API fallito (status ${loginRes.status()})`).toBeTruthy();
     const loginData = await loginRes.json();
     const token = loginData.token;
 
     const startRes = await request.post(`${API_URL}/api/games`, {
-      headers: { Authorization: `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` },
     });
+    expect(startRes.ok(), `Creazione partita fallita (status ${startRes.status()})`).toBeTruthy();
     const startData = await startRes.json();
     const gameId = startData.gameId;
     const startPage = startData.startPage;
 
-    await request.put(`${API_URL}/api/games/${gameId}/abandonGame`, {
-      headers: { Authorization: `Bearer ${token}` }
+    const abandonRes = await request.put(`${API_URL}/api/games/${gameId}/abandonGame`, {
+      headers: { Authorization: `Bearer ${token}` },
     });
+    expect(abandonRes.ok(), `Abbandono partita fallito (status ${abandonRes.status()})`).toBeTruthy();
 
-    // Aspettiamo che Angular scarichi i dati reali
-    const historyResponse = page.waitForResponse(res => res.url().includes('/api/games/history'));
+    const historyResponsePromise = page.waitForResponse(res => res.url().includes('/api/games/history'));
     await page.goto(`${BASE_URL}/history`);
-    await historyResponse;
+    const historyResponse = await historyResponsePromise;
+    expect(historyResponse.ok(), `Recupero storico fallito (status ${historyResponse.status()})`).toBeTruthy();
 
     await expect(page.getByRole('heading', { name: 'STORICO PARTITE' })).toBeVisible();
 
@@ -62,17 +57,16 @@ test.describe('Flusso Guest e Sicurezza (Backend Reale)', () => {
     await expect(userCard.getByText('🏳️ Resa')).toBeVisible();
   });
 
-  test('Test 3: Utente ospite visualizza la classifica (Controllo Adattivo)', async ({ page, request }) => {
-    const apiResponse = await request.get(`${API_URL}/api/games/leaderboard`);
-    const body = await apiResponse.json();
-    const records = Array.isArray(body) ? body : body.data;
-
-    // Aspettiamo che Angular chiami la leaderboard
-    const leaderboardResponse = page.waitForResponse(res => res.url().includes('/api/games/leaderboard'));
+  test('Test 3: Utente ospite visualizza la classifica (Controllo Adattivo)', async ({ page }) => {
+    const leaderboardResponsePromise = page.waitForResponse(res => res.url().includes('/api/games/leaderboard'));
     await page.goto(`${BASE_URL}/leaderboard`);
-    await leaderboardResponse;
+    const leaderboardResponse = await leaderboardResponsePromise;
+    expect(leaderboardResponse.ok(), `Recupero classifica fallito (status ${leaderboardResponse.status()})`).toBeTruthy();
 
     await expect(page.getByRole('heading', { name: 'HALL OF FAME' })).toBeVisible();
+
+    const body = await leaderboardResponse.json();
+    const records = Array.isArray(body) ? body : body.data;
 
     if (records && records.length > 0) {
       const topPlayer = records[0].player;
@@ -81,5 +75,4 @@ test.describe('Flusso Guest e Sicurezza (Backend Reale)', () => {
       await expect(page.getByText('Ancora nessun campione.')).toBeVisible();
     }
   });
-  
 });

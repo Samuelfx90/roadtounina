@@ -12,7 +12,6 @@ export class Leaderboard implements OnInit {
   
   players = signal<any[]>([]);
   isLoading = signal<boolean>(true);
-  
   currentPage = signal<number>(1);
   totalPages = signal<number>(1);
 
@@ -38,7 +37,6 @@ export class Leaderboard implements OnInit {
     });
   }
 
-  // Funzione helper per calcolare la posizione in base alla pagina
   getGlobalRank(index: number): number {
     return (this.currentPage() - 1) * 50 + index + 1;
   }
