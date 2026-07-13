@@ -8,8 +8,6 @@ const TARGET_PAGE = 'Università degli Studi di Napoli Federico II';
 
 export const startGame = async (req, res, next) => {
     try {
-        console.log("--- START GAME ---");
-        console.log("Dati utente dal Token:", req.user);
         const startPage = await getRandomPage();
         const startPageData = await getPageData(startPage);
         if (!startPageData) {
@@ -101,8 +99,6 @@ export const getHistory = async (req, res, next) => {
         const limit = 50;
         const offset = (page - 1) * limit;
 
-        // Eseguiamo il findAndCountAll ordinando UNICAMENTE per endTime sulla tabella principale
-        // Questo evita i bug di subquery di Sequelize e garantisce che le partite recenti siano sempre in cima
         const { count, rows: history } = await Game.findAndCountAll({
             where: { status: { [Op.or]: ['WON', 'FORFEIT'] } },
             include: [
@@ -114,16 +110,15 @@ export const getHistory = async (req, res, next) => {
             ],
             limit: limit,
             offset: offset,
-            distinct: true // Evita duplicati nel conteggio dovuti all'include 1-a-N
+            distinct: true 
         });
 
         const formattedHistory = history.map(game => {
             const totalTime = game.endTime && game.startTime 
                 ? (game.endTime - game.startTime) / 1000 : 0;
             
-            // Ordiniamo le mosse in memoria per evitare conflitti SQL con limit/offset
             const sortedMoves = game.moves ? [...game.moves].sort((a, b) => a.stepOrder - b.stepOrder) : [];
-
+            
             return {
                 id: game.id,
                 player: game.user ? game.user.username : 'Utente Sconosciuto',
@@ -150,10 +145,9 @@ export const getHistory = async (req, res, next) => {
 
 export const getLeaderboard = async (req, res, next) => {
     try {
-        // Controlliamo se la richiesta richiede esplicitamente la paginazione
         const isPaginated = req.query.page !== undefined;
         const page = isPaginated ? parseInt(req.query.page) : 1;
-        const limit = isPaginated ? 50 : 10; // 10 elementi di default per il widget, 50 per la pagina intera
+        const limit = isPaginated ? 50 : 10; 
         const offset = isPaginated ? (page - 1) * limit : 0;
 
         const queryOptions = {
@@ -174,7 +168,6 @@ export const getLeaderboard = async (req, res, next) => {
         };
 
         if (!isPaginated) {
-            // Comportamento originale (per il Widget della Dashboard): ritorna direttamente l'array piatto
             const leaderboard = await Game.findAll(queryOptions);
             const formattedLeaderboard = leaderboard.map(entry => ({
                 player: entry.user ? entry.user.username : 'Utente Sconosciuto',
@@ -183,7 +176,6 @@ export const getLeaderboard = async (req, res, next) => {
             }));
             return res.status(200).json(formattedLeaderboard);
         } else {
-            // Comportamento paginato (per la pagina Hall of Fame completa)
             const { count, rows: leaderboard } = await Game.findAndCountAll(queryOptions);
             const totalItems = Array.isArray(count) ? count.length : count;
 
@@ -265,20 +257,15 @@ export const getCurrentGame = async (req, res, next) => {
 export const getMyStats = async (req, res, next) => {
     try {
         const userId = req.user.id;
-        
-        // Prendiamo tutte le partite vinte da questo utente
         const myGames = await Game.findAll({
             where: { userId: userId, status: 'WON' }
         });
-
         const gamesWon = myGames.length;
         let minClicks = null;
-        let bestTime = null; // in secondi
+        let bestTime = null; 
 
-        // Calcoliamo i record
         myGames.forEach(game => {
             if (minClicks === null || game.clicks < minClicks) minClicks = game.clicks;
-            
             const time = (game.endTime - game.startTime) / 1000;
             if (bestTime === null || time < bestTime) bestTime = time;
         });
@@ -296,12 +283,10 @@ export const getMyStats = async (req, res, next) => {
 
 export const abandonGame = async (req, res, next) => {
     try {
-        console.log("qui");
         const gameId = req.params.gameId;
         const userId = req.user.id;
         const game = await Game.findOne({ where: { id: gameId, userId: userId } });
         if (!game) {
-            console.log('in if');
             return res.status(404).json({ message: "Partita non trovata o non autorizzata" });
         }
         if (game.status === 'IN_PROGRESS') {

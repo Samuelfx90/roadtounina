@@ -7,7 +7,6 @@ export const authenticateToken = (req, res, next) => {
         next({ status: 401, message: "Unauthorized"});
         return;
     }
-
     jwt.verify(token, process.env.TOKEN_SECRET, (err, user) => {
         if(err){
             next({ status: 403, message: "Forbidden"});
