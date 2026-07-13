@@ -8,7 +8,11 @@ test.describe('Flusso di Registrazione', () => {
 
   test.afterEach(async ({ request }) => {
     if (createdUsername) {
-      await request.delete(`${API_URL}/api/auth/users/${createdUsername}`);
+      try {
+        await request.delete(`${API_URL}/api/auth/users/${createdUsername}`);
+      } catch (e) {
+        console.warn(`[Teardown] Impossibile eliminare ${createdUsername}`);
+      }
       createdUsername = null;
     }
   });
@@ -24,12 +28,14 @@ test.describe('Flusso di Registrazione', () => {
     await page.getByRole('button', { name: /CONFIRM/i }).click();
     await expect(page.getByText(/LE PASSWORD NON COINCIDONO/i)).toBeVisible();
     
-    // Assegniamo lo username alla variabile solo ora che sappiamo che il form 
-    // andrà a buon fine al passaggio successivo, evitando chiamate 404 inutili
     createdUsername = uniqueUsername;
     
     await page.getByLabel(/Confirm Pw/i).fill('PasswordCorretta123');
+    
+    // Intercettiamo la risposta di registrazione vera prima di aspettarci il cambio di pagina
+    const regResponse = page.waitForResponse(res => res.url().includes('/api/auth/register'));
     await page.getByRole('button', { name: /CONFIRM/i }).click();
+    await regResponse;
     
     await expect(page).toHaveURL(/.*\/login/);
   });

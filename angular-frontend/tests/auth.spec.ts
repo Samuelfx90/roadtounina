@@ -6,12 +6,14 @@ const API_URL = 'http://localhost:3000';
 test.describe('Classifica e Flusso di Autenticazione', () => {
   let createdUsername: string | null = null;
 
-  // Questo hook scatta al termine di OGNI test all'interno di questo blocco describe
   test.afterEach(async ({ request }) => {
     if (createdUsername) {
-      // Invia una richiesta di eliminazione al backend reale
-      await request.delete(`${API_URL}/api/auth/users/${createdUsername}`);
-      createdUsername = null; // Resetta per il test successivo
+      try {
+        await request.delete(`${API_URL}/api/auth/users/${createdUsername}`);
+      } catch (e) {
+        console.warn(`[Teardown] Impossibile eliminare ${createdUsername} - Database loccato.`);
+      }
+      createdUsername = null; 
     }
   });
 
@@ -27,7 +29,6 @@ test.describe('Classifica e Flusso di Autenticazione', () => {
     const uniqueUsername = `Player_${Date.now()}`;
     const password = 'PasswordSuperSegreta123';
     
-    // Tracciamo lo username per l'hook afterEach
     createdUsername = uniqueUsername;
 
     await request.post(`${API_URL}/api/auth/register`, {
@@ -37,7 +38,11 @@ test.describe('Classifica e Flusso di Autenticazione', () => {
     await page.goto(`${BASE_URL}/login`);
     await page.getByLabel(/Username/i).fill(uniqueUsername);
     await page.getByLabel(/Password/i).fill(password);
+    
+    // Aspettiamo esplicitamente che il login vada a buon fine prima di cercare l'URL
+    const loginResponse = page.waitForResponse(res => res.url().includes('/api/auth/login'));
     await page.getByRole('button', { name: /PRESS START/i }).click();
+    await loginResponse;
     
     await expect(page).toHaveURL(/.*\/dashboard/);
   });

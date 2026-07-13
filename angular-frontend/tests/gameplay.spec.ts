@@ -18,20 +18,22 @@ test.describe('Flusso di Gioco e MediaWiki (Backend Reale)', () => {
     await page.waitForURL('**/dashboard');
   });
 
-  // Pulizia totale post-test
   test.afterEach(async ({ request }) => {
-    if (activeUser) { // o testUser, o createdUsername in base al file
+    if (activeUser) { 
       try {
         await request.delete(`${API_URL}/api/auth/users/${activeUser}`);
       } catch (error) {
-        // Ignoriamo l'errore di rete causato dal blocco di SQLite
         console.warn(`[Teardown] Impossibile eliminare l'utente ${activeUser}: Server non pronto.`);
       }
     }
   });
 
   test('Test 6: Avvio di una nuova partita da zero', async ({ page }) => {
+    // Aspettiamo che la vera POST a /api/games risponda (Wikipedia inclusa)
+    const gameStartResponse = page.waitForResponse(res => res.url().includes('/api/games') && res.request().method() === 'POST');
     await page.goto(`${BASE_URL}/game`);
+    await gameStartResponse; // <- Qui Playwright si mette in attesa!
+
     await expect(page.getByText('OBIETTIVO:')).toBeVisible();
     await expect(page.getByText('Università degli Studi di Napoli Federico II')).toBeVisible();
     
@@ -40,14 +42,20 @@ test.describe('Flusso di Gioco e MediaWiki (Backend Reale)', () => {
   });
 
   test('Test 7: Click su un link MediaWiki e aggiornamento counter', async ({ page }) => {
+    const gameStartResponse = page.waitForResponse(res => res.url().includes('/api/games') && res.request().method() === 'POST');
     await page.goto(`${BASE_URL}/game`);
+    await gameStartResponse;
     
     const firstLink = page.locator('.wiki-game-link').first();
     await expect(firstLink).toBeVisible();
 
     const targetPageName = await firstLink.getAttribute('data-wiki-link');
     if (targetPageName === null) throw new Error('Missing target page name');
+    
+    // Aspettiamo che il backend registri la mossa e scarichi la nuova pagina
+    const moveResponse = page.waitForResponse(res => res.url().includes('/moves'));
     await firstLink.click();
+    await moveResponse; // <- Zero flakiness qui.
 
     await expect(page.getByRole('heading', { name: targetPageName, level: 1, exact: true })).toBeVisible();    
     const clickContainer = page.locator('div').filter({ hasText: 'CLICK' }).last();
@@ -55,11 +63,13 @@ test.describe('Flusso di Gioco e MediaWiki (Backend Reale)', () => {
   });
 
   test('Test 8: Vittoria della partita e modale', async ({ page }) => {
+    const gameStartResponse = page.waitForResponse(res => res.url().includes('/api/games') && res.request().method() === 'POST');
     await page.goto(`${BASE_URL}/game`);
+    await gameStartResponse;
+
     const firstLink = page.locator('.wiki-game-link').first();
     await expect(firstLink).toBeVisible();
 
-    // Lasciamo questo intercettore isolato come concordato, per forzare la schermata di vittoria della SPA
     await page.route('**/moves', async (route) => {
       await route.fulfill({
         status: 200,
@@ -67,23 +77,34 @@ test.describe('Flusso di Gioco e MediaWiki (Backend Reale)', () => {
       });
     });
 
+    // Anche se è un mock, diciamo a Playwright di aspettare che avvenga l'intercettazione
+    const moveResponse = page.waitForResponse(res => res.url().includes('/moves'));
     await firstLink.click();
+    await moveResponse;
+
     await expect(page.getByText('Vittoria!', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'OK' })).toBeVisible();
   });
 
   test('Test 9: Ripresa automatica di una partita in sospeso', async ({ page }) => {
+    const gameStartResponse = page.waitForResponse(res => res.url().includes('/api/games') && res.request().method() === 'POST');
     await page.goto(`${BASE_URL}/game`);
+    await gameStartResponse;
+
     const firstLink = page.locator('.wiki-game-link').first();
     await expect(firstLink).toBeVisible();
     
+    const moveResponse = page.waitForResponse(res => res.url().includes('/moves'));
     await firstLink.click();
+    await moveResponse;
     
     const clickContainer = page.locator('div').filter({ hasText: 'CLICK' }).last();
     await expect(clickContainer).toContainText('1');
 
-    // Il backend reale ha salvato lo stato. Ricarichiamo la pagina per verificare la persistenza dello stato
+    // Ricarichiamo la pagina e aspettiamo che Angular recuperi il salvataggio!
+    const resumeResponse = page.waitForResponse(res => res.url().includes('/api/games/current'));
     await page.reload();
+    await resumeResponse; // <- Ora Playwright non controllerà il DOM prima che Angular abbia finito!
 
     await expect(page.locator('.wiki-game-link').first()).toBeVisible();
     await expect(clickContainer).toContainText('1');
