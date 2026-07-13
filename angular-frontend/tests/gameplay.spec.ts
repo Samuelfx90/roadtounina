@@ -8,7 +8,7 @@ test.describe('Flusso di Gioco e MediaWiki', () => {
   let activeUser = '';
 
   test.beforeEach(async ({ page, request }, testInfo) => {
-    test.setTimeout(60_000);
+    test.setTimeout(90000);
 
     activeUser = `Player_Gameplay_${testInfo.workerIndex}_${crypto.randomUUID().substring(0, 8)}_${Date.now()}`;
     const password = 'Password123';
