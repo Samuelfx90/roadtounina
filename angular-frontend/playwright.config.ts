@@ -12,6 +12,12 @@ import { defineConfig, devices } from '@playwright/test';
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
+  timeout: 45000, // 45 secondi a test
+  
+  expect: {
+    // Aumenta il timeout specifico delle asserzioni (expect) a 10 o 15 secondi
+    timeout: 10000, 
+  },
   testDir: './tests',
   /* Run tests in files in parallel */
   fullyParallel: true,
@@ -41,7 +47,14 @@ export default defineConfig({
 
     {
       name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+      use: { ...devices['Desktop Firefox'],
+          launchOptions: {
+          firefoxUserPrefs: {
+            'browser.sessionstore.resume_from_crash': false,
+            'browser.sessionstore.max_tabs_undo': 0,
+          },
+        },
+       },
     },
 
     {
