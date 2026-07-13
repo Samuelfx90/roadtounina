@@ -38,7 +38,6 @@ test.describe('Flusso di Registrazione', () => {
       const uniqueUsername = `DuplicatePlayer_${testInfo.workerIndex}_${crypto.randomUUID().substring(0, 8)}_${Date.now()}`;
       const password = 'PasswordCorretta123';
   
-      // 1) Prima registrazione: reale, tramite UI, contro il backend vero.
       await page.goto(`${BASE_URL}/register`);
       await page.getByLabel(/Username/i).fill(uniqueUsername);
       await page.getByLabel(/Password/i).fill(password);
