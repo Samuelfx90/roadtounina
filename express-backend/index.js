@@ -16,8 +16,7 @@ const corsOptions = {
     allowedHeaders: ['Content-Type', 'Authorization'],
     optionsSuccessStatus: 200
 };
-//app.use(cors(corsOptions));
-app.use(cors());//TODO: toglilo
+app.use(cors(corsOptions));
 app.use(morgan('dev'));
 app.use(express.json());
 app.use('/api/auth', authRoutes);
