@@ -18,7 +18,7 @@ test.describe('Flusso Guest e Sicurezza (Backend Reale)', () => {
     await expect(page.getByRole('button', { name: /PRESS START/i })).toBeVisible();
   });
 
-  test('Test 2: Utente ospite visualizza correttamente una partita abbandonata nello storico', async ({ page, request }, testInfo) => {
+  test('Test 2: Utente visualizza correttamente una partita abbandonata nello storico', async ({ page, request }, testInfo) => {
     testUser = `GuestTester_${testInfo.workerIndex}_${crypto.randomUUID().substring(0, 8)}_${Date.now()}`;
     const password = 'PasswordSegreta123';
 
