@@ -42,7 +42,8 @@ test.describe('Flusso di Gioco e MediaWiki', () => {
     expect(gameStartResponse.ok(), `Creazione partita (status ${gameStartResponse.status()})`).toBeTruthy();
 
     await expect(page.getByText('OBIETTIVO:')).toBeVisible();
-    await expect(page.getByText('Università degli Studi di Napoli Federico II')).toBeVisible();
+    const objectiveSpan = page.locator('span').filter({ hasText: 'Università degli Studi di Napoli Federico II' });
+    await expect(objectiveSpan).toBeVisible();
   });
 
   test('Test 7: Click su un link MediaWiki e aggiornamento counter', async ({ page }) => {

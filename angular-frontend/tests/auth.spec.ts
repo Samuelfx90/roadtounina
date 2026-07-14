@@ -11,9 +11,9 @@ test.describe('Flusso di Autenticazione', () => {
     }
   });
 
-  test('Test 4: Mostra errore a schermo con credenziali errate', async ({ page }) => {
+  test('Test 4: Mostra errore a schermo con credenziali errate', async ({ page },testInfo) => {
     await page.goto(`${BASE_URL}/login`);
-    await page.getByLabel(/Username/i).fill('UtenteSbagliatoInesistente');
+    await page.getByLabel(/Username/i).fill(`Player_Auth_${testInfo.workerIndex}_${crypto.randomUUID().substring(0, 8)}_${Date.now()}`);
     await page.getByLabel(/Password/i).fill('PasswordSbagliata');
     await page.getByRole('button', { name: /PRESS START/i }).click();
     await expect(page.getByText(/ERRORE:/i)).toBeVisible();
