@@ -14,5 +14,6 @@ export const routes: Routes = [
   { path: 'leaderboard', component: Leaderboard },
   { path: 'dashboard', component: Dashboard },
   { path: 'game', component: Game, canActivate: [AuthGuard] },
-  { path: '', redirectTo: '/dashboard', pathMatch: 'full' }
+  { path: '', redirectTo: '/dashboard', pathMatch: 'full' },
+  { path: '**', redirectTo: 'dashboard', pathMatch: 'full' }
 ];

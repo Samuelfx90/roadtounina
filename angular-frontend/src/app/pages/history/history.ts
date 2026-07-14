@@ -38,10 +38,12 @@ export class History implements OnInit {
   }
 
   openDetails(game: any) {
+    document.body.style.overflow = 'hidden'; 
     this.selectedGame.set(game);
   }
 
   closeDetails() {
+    document.body.style.overflow = 'auto'; 
     this.selectedGame.set(null);
   }
 

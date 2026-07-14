@@ -16,6 +16,7 @@ export class Game implements OnInit, OnDestroy {
   restService = inject(RestBackendService);
   router = inject(Router);
   private dialog = inject(DialogService);
+  
   currentGameId: number | null = null; 
   private timerSub?: Subscription;
   elapsedSeconds: number = 0;
@@ -25,34 +26,26 @@ export class Game implements OnInit, OnDestroy {
   clicks = signal<number>(0);
   targetPage = signal<string>('Caricamento...');
   formattedTime = signal<string>('00:00');
-  currentPageTitle= signal<string>('Caricamento...');
+  currentPageTitle = signal<string>('Caricamento...');
+  
+  // NUOVO SIGNAL: Gestisce lo stato di blocco UI per evitare click multipli
+  isLoading = signal<boolean>(false); 
 
   ngOnInit() { this.inizializzaPartita(); }
   ngOnDestroy() { this.stopTimer(); }
 
   inizializzaPartita() {
+    this.isLoading.set(true); // Blocco iniziale
     this.restService.getCurrentGame().subscribe({
       next: (game) => {
-        console.log("dentro next");
         if (game && game.status === 'IN_PROGRESS') {
-          console.log("prima di riprendiPartita");
           this.riprendiPartita(game);
-          console.log("dopo riprendiPartita");
         } else {
-          console.log("prima di avviaNuovaPartita");
           this.avviaNuovaPartita();
-          console.log("dopo avviaNuovaPartita");
         }
       },
       error: (err) => {
-        console.log("Errore in getCurrentGame:", err);
-        if (err.status === 404) {
-           console.log("Nessuna partita in sospeso trovata, ne avvio una nuova.");
-           this.avviaNuovaPartita();
-        } else {
-           console.error("ATTENZIONE: Errore imprevisto in getCurrentGame:", err);
-           this.avviaNuovaPartita(); 
-        }
+        this.avviaNuovaPartita();
       }
     });
   }
@@ -68,15 +61,16 @@ export class Game implements OnInit, OnDestroy {
         this.currentPageTitle.set(response.startPage || 'Pagina Iniziale');
         this.safeWikiHtml.set(this.sanitizer.bypassSecurityTrustHtml(response.html || '<p>Errore: HTML non disponibile</p>'));
         this.startTimer();
+        this.isLoading.set(false); // Sblocco UI
       },
       error: (err) => {
         console.error("Impossibile avviare la partita", err);
+        this.isLoading.set(false); // Sblocco UI anche in caso di errore
       }
     });
   }
 
   riprendiPartita(game: any) {
-    console.log("Riprendo partita esistente:", game);
     this.currentGameId = game.id;
     this.clicks.set(game.clicks);
     this.gameStartTime = new Date(game.startTime || Date.now());
@@ -86,10 +80,10 @@ export class Game implements OnInit, OnDestroy {
     if (game.html) {
       this.safeWikiHtml.set(this.sanitizer.bypassSecurityTrustHtml(game.html));
     } else {
-      console.warn("ATTENZIONE: Il backend non ha inviato l'HTML della partita esistente!");
       this.safeWikiHtml.set(this.sanitizer.bypassSecurityTrustHtml('<p>Errore: HTML non disponibile</p>'));
     }
     this.startTimer();
+    this.isLoading.set(false); // Sblocco UI
   }
 
   loadPageData(rawHtml: string) {
@@ -97,21 +91,30 @@ export class Game implements OnInit, OnDestroy {
   }
 
   onWikiLinkClick(event: MouseEvent) {
-    const target = event.target as HTMLElement;
-    const anchor = target.closest('a.wiki-game-link');
-    if(!anchor) return; 
-    event.preventDefault();
-    const targetTitle = anchor.getAttribute('data-wiki-link');
-    if(!targetTitle) {
-      console.warn("Link esterno o senza titolo ignorato:", anchor);
+    // 1. SE STA CARICANDO, BLOCCO OGNI AZIONE (Previene la pagina bianca e i click multipli)
+    if (this.isLoading()) {
+      event.preventDefault();
       return;
     }
-    console.log("Mossa su:", targetTitle);
+
+    const target = event.target as HTMLElement;
+    const anchor = target.closest('a.wiki-game-link');
+    
+    if(!anchor) return; 
+    
+    event.preventDefault(); // Previene il comportamento default (pagina bianca)
+    
+    const targetTitle = anchor.getAttribute('data-wiki-link');
+    if(!targetTitle) return;
+
     this.makeMove(targetTitle);
   }
   
   makeMove(targetTitle: string) {
-      if (!this.currentGameId) return;
+      if (!this.currentGameId || this.isLoading()) return;
+      
+      this.isLoading.set(true); // APPLICO IL BLOCCO UI: L'overlay compare
+
       this.restService.makeMove(this.currentGameId, targetTitle).subscribe({
           next: (response) => {
               if (response.status === 'WON') {
@@ -124,39 +127,40 @@ export class Game implements OnInit, OnDestroy {
                   this.loadPageData(response.html || '<p>Errore: HTML non disponibile</p>');
                   window.scrollTo(0, 0); 
               }
+              this.isLoading.set(false); // TOLGO IL BLOCCO UI
           },
           error: (err) => {
               this.dialog.showAlert('Errore!', err.error?.message || "Errore durante la mossa!",'error');
               console.error("Errore mossa:", err);
+              this.isLoading.set(false); // TOLGO IL BLOCCO UI ANCHE SE FALLISCE
           }
       });
   }
 
   abbandonaPartita() {
     if (!this.currentGameId) return;
+    this.isLoading.set(true);
     this.restService.abandonGame(this.currentGameId).subscribe({
       next: () => {
         this.stopTimer();
+        this.isLoading.set(false);
         this.dialog.showAlert('Partita Abbandonata', 'Hai deciso di arrenderti. Ritorno alla dashboard...');
         this.router.navigate(['/dashboard']);
       },
       error: (err) => {
-        console.log(err);
+        this.isLoading.set(false);
         this.dialog.showAlert('Errore!', err.error?.message || "Errore durante l'abbandono della partita.",'error');
-        console.error("Errore abbandono:", err);
       }
     });
   }
 
-  startTimer() {
+  startTimer() { /* INVARIATO DA TUO CODICE */
     this.stopTimer();
     this.updateTimeDisplay(); 
-    this.timerSub = interval(1000).subscribe(() => {
-      this.updateTimeDisplay();
-    });
+    this.timerSub = interval(1000).subscribe(() => { this.updateTimeDisplay(); });
   }
 
-  updateTimeDisplay() {
+  updateTimeDisplay() { /* INVARIATO DA TUO CODICE */
     if (!this.gameStartTime) return;
     const now = new Date();
     this.elapsedSeconds = Math.floor((now.getTime() - this.gameStartTime.getTime()) / 1000);
@@ -170,10 +174,7 @@ export class Game implements OnInit, OnDestroy {
     }
   }
 
-  stopTimer() {
-    if (this.timerSub) {
-      this.timerSub.unsubscribe();
-      this.timerSub = undefined;
-    }
+  stopTimer() { /* INVARIATO DA TUO CODICE */
+    if (this.timerSub) { this.timerSub.unsubscribe(); this.timerSub = undefined; }
   }
 }
