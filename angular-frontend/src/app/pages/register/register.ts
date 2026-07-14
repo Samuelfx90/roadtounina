@@ -58,7 +58,7 @@ export class Register {
         if (this.f['password'].errors['required']) {
           this.errorMessage = 'PASSWORD OBBLIGATORIA';
         } else if (this.f['password'].errors['minlength']) {
-          this.errorMessage = `PASSWORD TROPPO CORTO (MINIMO ${this.f['password'].errors['minlength'].requiredLength} CARATTERI)`;
+          this.errorMessage = `PASSWORD TROPPO CORTA (MINIMO ${this.f['password'].errors['minlength'].requiredLength} CARATTERI)`;
         }
       } else if (this.f['confirmPassword'].errors) {
         if (this.f['confirmPassword'].errors['required']) {

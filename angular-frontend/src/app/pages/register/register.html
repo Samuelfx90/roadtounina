@@ -41,9 +41,11 @@
         >
       </div>
 
-      <div *ngIf="errorMessage" class="text-red-500 text-xs bg-black border-2 border-red-500 p-2 text-center uppercase animate-pulse mt-2">
+      @if(errorMessage){
+      <div class="text-red-500 text-xs bg-black border-2 border-red-500 p-2 text-center uppercase animate-pulse mt-2">
         [ ERRORE: {{ errorMessage }} ]
       </div>
+      }
 
       <button 
         type="submit" 
