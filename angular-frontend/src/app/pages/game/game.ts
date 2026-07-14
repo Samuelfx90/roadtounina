@@ -28,14 +28,13 @@ export class Game implements OnInit, OnDestroy {
   formattedTime = signal<string>('00:00');
   currentPageTitle = signal<string>('Caricamento...');
   
-  // NUOVO SIGNAL: Gestisce lo stato di blocco UI per evitare click multipli
   isLoading = signal<boolean>(false); 
 
   ngOnInit() { this.inizializzaPartita(); }
   ngOnDestroy() { this.stopTimer(); }
 
   inizializzaPartita() {
-    this.isLoading.set(true); // Blocco iniziale
+    this.isLoading.set(true); 
     this.restService.getCurrentGame().subscribe({
       next: (game) => {
         if (game && game.status === 'IN_PROGRESS') {
@@ -61,11 +60,11 @@ export class Game implements OnInit, OnDestroy {
         this.currentPageTitle.set(response.startPage || 'Pagina Iniziale');
         this.safeWikiHtml.set(this.sanitizer.bypassSecurityTrustHtml(response.html || '<p>Errore: HTML non disponibile</p>'));
         this.startTimer();
-        this.isLoading.set(false); // Sblocco UI
+        this.isLoading.set(false); 
       },
       error: (err) => {
         console.error("Impossibile avviare la partita", err);
-        this.isLoading.set(false); // Sblocco UI anche in caso di errore
+        this.isLoading.set(false); 
       }
     });
   }
@@ -83,7 +82,7 @@ export class Game implements OnInit, OnDestroy {
       this.safeWikiHtml.set(this.sanitizer.bypassSecurityTrustHtml('<p>Errore: HTML non disponibile</p>'));
     }
     this.startTimer();
-    this.isLoading.set(false); // Sblocco UI
+    this.isLoading.set(false); 
   }
 
   loadPageData(rawHtml: string) {
@@ -91,7 +90,6 @@ export class Game implements OnInit, OnDestroy {
   }
 
   onWikiLinkClick(event: MouseEvent) {
-    // 1. SE STA CARICANDO, BLOCCO OGNI AZIONE (Previene la pagina bianca e i click multipli)
     if (this.isLoading()) {
       event.preventDefault();
       return;
@@ -102,7 +100,7 @@ export class Game implements OnInit, OnDestroy {
     
     if(!anchor) return; 
     
-    event.preventDefault(); // Previene il comportamento default (pagina bianca)
+    event.preventDefault(); 
     
     const targetTitle = anchor.getAttribute('data-wiki-link');
     if(!targetTitle) return;
@@ -113,7 +111,7 @@ export class Game implements OnInit, OnDestroy {
   makeMove(targetTitle: string) {
       if (!this.currentGameId || this.isLoading()) return;
       
-      this.isLoading.set(true); // APPLICO IL BLOCCO UI: L'overlay compare
+      this.isLoading.set(true); 
 
       this.restService.makeMove(this.currentGameId, targetTitle).subscribe({
           next: (response) => {
@@ -127,12 +125,12 @@ export class Game implements OnInit, OnDestroy {
                   this.loadPageData(response.html || '<p>Errore: HTML non disponibile</p>');
                   window.scrollTo(0, 0); 
               }
-              this.isLoading.set(false); // TOLGO IL BLOCCO UI
+              this.isLoading.set(false); 
           },
           error: (err) => {
               this.dialog.showAlert('Errore!', err.error?.message || "Errore durante la mossa!",'error');
               console.error("Errore mossa:", err);
-              this.isLoading.set(false); // TOLGO IL BLOCCO UI ANCHE SE FALLISCE
+              this.isLoading.set(false); 
           }
       });
   }
