@@ -46,6 +46,13 @@ export class Register {
   onSubmit(): void {
     this.submitted = true;
     this.errorMessage = null;
+
+    Object.keys(this.registerForm.controls).forEach(key => {
+      const control = this.registerForm.get(key);
+      if (control && typeof control.value === 'string') {
+        control.setValue(control.value.trim(), { emitEvent: false });
+      }
+    });
     
     if (this.registerForm.invalid) {
       if (this.f['username'].errors) {
