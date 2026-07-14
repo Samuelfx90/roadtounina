@@ -21,7 +21,7 @@ test.describe('Flusso di Gioco e MediaWiki', () => {
     const loginResponsePromise = page.waitForResponse(res => res.url().includes('/api/auth/login'));
     await page.getByRole('button', { name: /PRESS START/i }).click();
     const loginResponse = await loginResponsePromise;
-    expect(loginResponse.ok(), `Login fallito in beforeEach (status ${loginResponse.status()})`).toBeTruthy();
+    expect(loginResponse.ok(), `Login in beforeEach (status ${loginResponse.status()})`).toBeTruthy();
 
     await page.waitForURL('**/dashboard');
   });
@@ -39,7 +39,7 @@ test.describe('Flusso di Gioco e MediaWiki', () => {
     );
     await page.goto(`${BASE_URL}/game`);
     const gameStartResponse = await gameStartResponsePromise;
-    expect(gameStartResponse.ok(), `Creazione partita fallita (status ${gameStartResponse.status()})`).toBeTruthy();
+    expect(gameStartResponse.ok(), `Creazione partita (status ${gameStartResponse.status()})`).toBeTruthy();
 
     await expect(page.getByText('OBIETTIVO:')).toBeVisible();
     await expect(page.getByText('Università degli Studi di Napoli Federico II')).toBeVisible();

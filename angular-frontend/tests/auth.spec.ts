@@ -34,7 +34,7 @@ test.describe('Flusso di Autenticazione', () => {
     const loginResponsePromise = page.waitForResponse(res => res.url().includes('/api/auth/login'));
     await page.getByRole('button', { name: /PRESS START/i }).click();
     const loginResponse = await loginResponsePromise;
-    expect(loginResponse.ok(), `Login fallito (status ${loginResponse.status()})`).toBeTruthy();
+    expect(loginResponse.ok(), `Login (status ${loginResponse.status()})`).toBeTruthy();
 
     await expect(page).toHaveURL(/.*\/dashboard/);
   });

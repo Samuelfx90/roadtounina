@@ -28,7 +28,7 @@ test.describe('Flusso di Registrazione', () => {
     const regResponsePromise = page.waitForResponse(res => res.url().includes('/api/auth/register'));
     await page.getByRole('button', { name: /CONFIRM/i }).click();
     const regResponse = await regResponsePromise;
-    expect(regResponse.ok(), `Registrazione fallita (status ${regResponse.status()})`).toBeTruthy();
+    expect(regResponse.ok(), `Registrazione (status ${regResponse.status()})`).toBeTruthy();
 
     await expect(page).toHaveURL(/.*\/login/);
   });
@@ -46,7 +46,7 @@ test.describe('Flusso di Registrazione', () => {
       const firstRegResponsePromise = page.waitForResponse(res => res.url().includes('/api/auth/register'));
       await page.getByRole('button', { name: /CONFIRM/i }).click();
       const firstRegResponse = await firstRegResponsePromise;
-      expect(firstRegResponse.ok(), `Prima registrazione avvenuta con successo (status ${firstRegResponse.status()})`).toBeTruthy();
+      expect(firstRegResponse.ok(), `Prima registrazione (status ${firstRegResponse.status()})`).toBeTruthy();
       createdUsername = uniqueUsername;
   
       await expect(page).toHaveURL(/.*\/login/);

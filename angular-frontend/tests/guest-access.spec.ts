@@ -27,14 +27,14 @@ test.describe('Flusso Guest e Sicurezza (Backend Reale)', () => {
     const loginRes = await request.post(`${API_URL}/api/auth/login`, {
       data: { username: testUser, password: password },
     });
-    expect(loginRes.ok(), `Login API fallito (status ${loginRes.status()})`).toBeTruthy();
+    expect(loginRes.ok(), `Login API (status ${loginRes.status()})`).toBeTruthy();
     const loginData = await loginRes.json();
     const token = loginData.token;
 
     const startRes = await request.post(`${API_URL}/api/games`, {
       headers: { Authorization: `Bearer ${token}` },
     });
-    expect(startRes.ok(), `Creazione partita fallita (status ${startRes.status()})`).toBeTruthy();
+    expect(startRes.ok(), `Creazione partita (status ${startRes.status()})`).toBeTruthy();
     const startData = await startRes.json();
     const gameId = startData.gameId;
     const startPage = startData.startPage;
@@ -42,12 +42,12 @@ test.describe('Flusso Guest e Sicurezza (Backend Reale)', () => {
     const abandonRes = await request.put(`${API_URL}/api/games/${gameId}/abandonGame`, {
       headers: { Authorization: `Bearer ${token}` },
     });
-    expect(abandonRes.ok(), `Abbandono partita fallito (status ${abandonRes.status()})`).toBeTruthy();
+    expect(abandonRes.ok(), `Abbandono partita (status ${abandonRes.status()})`).toBeTruthy();
 
     const historyResponsePromise = page.waitForResponse(res => res.url().includes('/api/games/history'));
     await page.goto(`${BASE_URL}/history`);
     const historyResponse = await historyResponsePromise;
-    expect(historyResponse.ok(), `Recupero storico fallito (status ${historyResponse.status()})`).toBeTruthy();
+    expect(historyResponse.ok(), `Recupero storico (status ${historyResponse.status()})`).toBeTruthy();
 
     await expect(page.getByRole('heading', { name: 'STORICO PARTITE' })).toBeVisible();
 
@@ -61,7 +61,7 @@ test.describe('Flusso Guest e Sicurezza (Backend Reale)', () => {
     const leaderboardResponsePromise = page.waitForResponse(res => res.url().includes('/api/games/leaderboard'));
     await page.goto(`${BASE_URL}/leaderboard`);
     const leaderboardResponse = await leaderboardResponsePromise;
-    expect(leaderboardResponse.ok(), `Recupero classifica fallito (status ${leaderboardResponse.status()})`).toBeTruthy();
+    expect(leaderboardResponse.ok(), `Recupero classifica (status ${leaderboardResponse.status()})`).toBeTruthy();
 
     await expect(page.getByRole('heading', { name: 'HALL OF FAME' })).toBeVisible();
 
