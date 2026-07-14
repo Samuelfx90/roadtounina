@@ -154,13 +154,13 @@ export class Game implements OnInit, OnDestroy {
     });
   }
 
-  startTimer() { /* INVARIATO DA TUO CODICE */
+  startTimer() { 
     this.stopTimer();
     this.updateTimeDisplay(); 
     this.timerSub = interval(1000).subscribe(() => { this.updateTimeDisplay(); });
   }
 
-  updateTimeDisplay() { /* INVARIATO DA TUO CODICE */
+  updateTimeDisplay() { 
     if (!this.gameStartTime) return;
     const now = new Date();
     this.elapsedSeconds = Math.floor((now.getTime() - this.gameStartTime.getTime()) / 1000);
@@ -174,7 +174,7 @@ export class Game implements OnInit, OnDestroy {
     }
   }
 
-  stopTimer() { /* INVARIATO DA TUO CODICE */
+  stopTimer() { 
     if (this.timerSub) { this.timerSub.unsubscribe(); this.timerSub = undefined; }
   }
 }
