@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -13,15 +13,14 @@ import { ToastrService } from 'ngx-toastr';
 })
 export class Login {
   loginForm: FormGroup;
-  submitted = false;
-  isLoading = false;
+  submitted = signal(false);
+  isLoading = signal(false);
   errorMessage: string | null = null;
 
   private fb = inject(FormBuilder);
   private authService = inject(Auth);
   private router = inject(Router);
   private toastr= inject(ToastrService);
-  private cdr= inject(ChangeDetectorRef);
   constructor() {
     this.loginForm = this.fb.group({
       username: ['', Validators.required],
@@ -32,12 +31,12 @@ export class Login {
   get f() { return this.loginForm.controls; }
 
   onSubmit(): void {
-    this.submitted = true;
+    this.submitted.set(true);
     this.errorMessage = null;
 
     if (this.loginForm.invalid) return;
 
-    this.isLoading = true;
+    this.isLoading.set(true);
     const { username, password } = this.loginForm.value;
 
     this.authService.login({username, password}).subscribe({
@@ -46,10 +45,9 @@ export class Login {
         this.router.navigate(['/dashboard']); 
       },
       error: (err) => {
-        this.isLoading = false;
+        this.isLoading.set(false);
         this.errorMessage = err.error?.message || 'Errore di connessione al server';
-        this.cdr.detectChanges();
-      }
+        }
     });
   }
 }

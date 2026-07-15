@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -13,15 +13,14 @@ import { ToastrService } from 'ngx-toastr';
 })
 export class Register {
   registerForm: FormGroup;
-  submitted = false;
-  isLoading = false;
+  submitted = signal(false);
+  isLoading = signal(false);
   errorMessage: string | null = null;
 
   private fb = inject(FormBuilder);
   private authService = inject(Auth);
   private router = inject(Router);
   private toastr = inject(ToastrService);
-  private cdr = inject(ChangeDetectorRef);
 
   constructor() {
     this.registerForm = this.fb.group({
@@ -44,7 +43,7 @@ export class Register {
   }
 
   onSubmit(): void {
-    this.submitted = true;
+    this.submitted.set(true);
     this.errorMessage = null;
 
     Object.keys(this.registerForm.controls).forEach(key => {
@@ -76,11 +75,10 @@ export class Register {
           this.errorMessage = 'LE PASSWORD NON COINCIDONO';
         }
       }
-      this.cdr.detectChanges();
       return;
     }
 
-    this.isLoading = true;
+    this.isLoading.set(true);
     const { username, password } = this.registerForm.value;
 
     this.authService.register({ username, password }).subscribe({
@@ -89,10 +87,9 @@ export class Register {
         this.router.navigate(['/login']);
       },
       error: (err) => {
-        this.isLoading = false;
+        this.isLoading.set(false);
         this.errorMessage = err.error?.message || 'Errore durante la registrazione. Riprova.';
-        this.cdr.detectChanges();
-      }
+        }
     });
   }
 }
