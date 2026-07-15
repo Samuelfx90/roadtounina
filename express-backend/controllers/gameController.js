@@ -257,6 +257,7 @@ export const getCurrentGame = async (req, res, next) => {
 export const getMyStats = async (req, res, next) => {
     try {
         const userId = req.user.id;
+        if(!userId) return;//*aggiunto dopo
         const myGames = await Game.findAll({
             where: { userId: userId, status: 'WON' }
         });
