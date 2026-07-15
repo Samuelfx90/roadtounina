@@ -58,7 +58,7 @@ export class Game implements OnInit, OnDestroy {
         this.elapsedSeconds = 0;
         this.targetPage.set(response.targetPage || 'Obiettivo sconosciuto'); 
         this.currentPageTitle.set(response.startPage || 'Pagina Iniziale');
-        this.safeWikiHtml.set(this.sanitizer.bypassSecurityTrustHtml(response.html || '<p>Errore: HTML non disponibile</p>'));
+        this.loadPageData(response.html || '<p>Errore: HTML non disponibile</p>');
         this.startTimer();
         this.isLoading.set(false); 
       },
@@ -77,9 +77,9 @@ export class Game implements OnInit, OnDestroy {
     this.currentPageTitle.set(game.currentPage || game.startPage || 'Pagina in corso');
   
     if (game.html) {
-      this.safeWikiHtml.set(this.sanitizer.bypassSecurityTrustHtml(game.html));
+      this.loadPageData(game.html);
     } else {
-      this.safeWikiHtml.set(this.sanitizer.bypassSecurityTrustHtml('<p>Errore: HTML non disponibile</p>'));
+      this.loadPageData('<p> Errore nel caricamento dei dati </p>')
     }
     this.startTimer();
     this.isLoading.set(false); 
