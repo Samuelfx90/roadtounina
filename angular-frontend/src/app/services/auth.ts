@@ -7,7 +7,7 @@ import { tap } from 'rxjs';
 })
 export class Auth {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/api/auth'; 
+  private apiUrl = 'https://roadtounina-19x4.onrender.com/api/auth'; 
   private isLoggedIn = signal<boolean>(!!localStorage.getItem('token'));
   private user = signal<string | null>(this.getUsernameFromToken());
 
