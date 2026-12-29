@@ -154,14 +154,14 @@ export const getLeaderboard = async (req, res, next) => {
             where: { status: 'WON' },
             attributes: [
                 'userId',
-                [Sequelize.fn('MIN', Sequelize.col('clicks')), 'bestScore'],
+                [Sequelize.fn('MIN', Sequelize.col('Game.clicks')), 'bestScore'],
                 [Sequelize.fn('COUNT', Sequelize.col('Game.id')), 'totalWins']
             ],
             include: [{ model: User, as: 'user', attributes: ['username'] }],
-            group: ['userId', 'user.id', 'user.username'],
+            group: ['Game.userId', 'user.id', 'user.username'],
             order: [
-                [Sequelize.literal('bestScore'), 'ASC'],
-                [Sequelize.literal('totalWins'), 'DESC']
+                [Sequelize.literal('"bestScore"'), 'ASC'],
+                [Sequelize.literal('"totalWins"'), 'DESC']
             ],
             limit: limit,
             offset: offset
@@ -171,8 +171,8 @@ export const getLeaderboard = async (req, res, next) => {
             const leaderboard = await Game.findAll(queryOptions);
             const formattedLeaderboard = leaderboard.map(entry => ({
                 player: entry.user ? entry.user.username : 'Utente Sconosciuto',
-                bestScore: entry.getDataValue('bestScore'),
-                totalWins: entry.getDataValue('totalWins')
+                bestScore: Number(entry.getDataValue('bestScore')),
+                totalWins: Number(entry.getDataValue('totalWins'))
             }));
             return res.status(200).json(formattedLeaderboard);
         } else {
@@ -181,8 +181,8 @@ export const getLeaderboard = async (req, res, next) => {
 
             const formattedLeaderboard = leaderboard.map(entry => ({
                 player: entry.user ? entry.user.username : 'Utente Sconosciuto',
-                bestScore: entry.getDataValue('bestScore'),
-                totalWins: entry.getDataValue('totalWins')
+                bestScore: Number(entry.getDataValue('bestScore')),
+                totalWins: Number(entry.getDataValue('totalWins'))
             }));
 
             return res.status(200).json({
