@@ -2,6 +2,7 @@ import { Sequelize } from 'sequelize';
 import { createUserModel } from './User.js';
 import { createGameModel } from './Game.js';
 import { createMoveModel } from './Move.js';
+import pg from 'pg';
 import "dotenv/config.js";
 if (!process.env.DATABASE_URL) {
     throw new Error("DATABASE_URL non definito nel file .env");
@@ -9,6 +10,7 @@ if (!process.env.DATABASE_URL) {
 
 export const sequelize = new Sequelize(process.env.DATABASE_URL, {
     dialect: "postgres",
+    dialectModule: pg,
     dialectOptions: {
         ssl: {
             require: true,
