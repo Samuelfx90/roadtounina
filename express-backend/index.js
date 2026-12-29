@@ -11,7 +11,7 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 const corsOptions = {
-    origin: ['http://localhost:4200','https://roadtounina-d44rf2h7o-rosa-e279.vercel.app/register','https://roadtounina-nu.vercel.app','https://roadtounina-rosa-e279.vercel.app'], 
+    origin: ['https://roadtounina-nu.vercel.app','http://localhost:4200'], 
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     optionsSuccessStatus: 200
