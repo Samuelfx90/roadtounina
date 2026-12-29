@@ -7,7 +7,7 @@ import { tap } from 'rxjs';
 })
 export class Auth {
   private http = inject(HttpClient);
-  private apiUrl = 'https://roadtounina-backend.vercel.app'; 
+  private apiUrl = 'https://roadtounina-backend.vercel.app/api'; 
   private isLoggedIn = signal<boolean>(!!localStorage.getItem('token'));
   private user = signal<string | null>(this.getUsernameFromToken());
 

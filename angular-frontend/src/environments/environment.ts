@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://roadtounina-backend.vercel.app' 
+  apiUrl: 'https://roadtounina-backend.vercel.app/api' 
 };
