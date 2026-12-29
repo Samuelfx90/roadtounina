@@ -28,6 +28,10 @@ app.use((err, req, res, next) => {
         message: err.message || "Errore interno del server"
     });
 });
-app.listen(PORT, () => {
+if (!process.env.VERCEL) {
+    app.listen(PORT, () => {
         console.log(`Server in ascolto sulla porta ${PORT}`);
     });
+}
+
+export default app;
